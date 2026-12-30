@@ -1,0 +1,350 @@
+/* Scrollable Winter-Depths Portfolio Sections & Sticky Navigation */
+
+.depths-nav {
+  position: fixed;
+  top: 1.15rem;
+  left: 50%;
+  transform: translate(-50%, -18px);
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.depths-nav.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.depths-nav__btn {
+  padding: 0.4rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.depths-nav__btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.depths-nav__btn.is-active {
+  color: var(--text-primary);
+  border-color: rgba(147, 197, 253, 0.45);
+  background: rgba(147, 197, 253, 0.14);
+}
+
+.depths-nav__btn--top {
+  color: #fde68a;
+  border-right: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  margin-right: 0.15rem;
+}
+
+body.theme-light .depths-nav__btn--top {
+  color: #b45309;
+}
+
+/* Snow-dive overlay canvas */
+.boy-dive-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 35;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Main scrollable sections beneath the snowbank */
+.snow-depths {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(220, 236, 255, 0.14) 0px,
+      rgba(12, 20, 38, 0.88) 72px,
+      rgba(6, 10, 21, 0.86) 360px,
+      rgba(4, 7, 15, 0.9) 100%
+    );
+  border-top: 2px solid rgba(235, 245, 255, 0.28);
+  box-shadow: inset 0 24px 44px -18px rgba(210, 232, 255, 0.22);
+}
+
+body.theme-light .snow-depths {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(241, 245, 249, 0.92) 0px,
+      rgba(226, 234, 246, 0.88) 120px,
+      rgba(241, 245, 252, 0.92) 100%
+    );
+  border-top-color: rgba(15, 23, 42, 0.12);
+  box-shadow: none;
+}
+
+.depths-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 5.5rem clamp(1.25rem, 4.5vw, 3.25rem) 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6.5rem;
+}
+
+.portfolio-section {
+  --section-accent: #7dd3fc;
+  position: relative;
+  scroll-margin-top: 84px;
+  padding: 2.25rem clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 24px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(10, 16, 30, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 60px -24px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+body.theme-light .portfolio-section {
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.18);
+}
+
+.portfolio-section.is-arrived {
+  border-color: var(--section-accent);
+  box-shadow:
+    0 24px 60px -24px rgba(0, 0, 0, 0.75),
+    0 0 42px -14px var(--section-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.portfolio-section--education {
+  --section-accent: #7dd3fc;
+}
+
+.portfolio-section--qualifications {
+  --section-accent: #fcd34d;
+}
+
+.portfolio-section--projects {
+  --section-accent: #6ee7b7;
+}
+
+.portfolio-section--certificates {
+  --section-accent: #fda4af;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.85rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--section-accent);
+  margin-bottom: 0.45rem;
+}
+
+.section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--section-accent);
+  box-shadow: 0 0 12px var(--section-accent);
+}
+
+.section-title {
+  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  line-height: 1.12;
+}
+
+.section-subtitle {
+  margin-top: 0.4rem;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+}
+
+/* Landing zone beside the section header where the boy pops out of the snow */
+.section-landing-pad {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  background: radial-gradient(circle at 50% 85%, rgba(224, 242, 254, 0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.15rem;
+}
+
+.section-card {
+  padding: 1.35rem 1.4rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.section-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+body.theme-light .section-card {
+  background: rgba(15, 23, 42, 0.03);
+}
+
+body.theme-light .section-card:hover {
+  background: rgba(15, 23, 42, 0.055);
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+.section-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.section-card__badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.56rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--section-accent);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.section-card__meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.section-card__heading {
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.section-card__detail {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.section-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+.section-card__tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-secondary);
+}
+
+body.theme-light .section-card__tag {
+  background: rgba(15, 23, 42, 0.07);
+}
+
+.section-card__link {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--section-accent);
+  text-decoration: none;
+}
+
+.section-card__link:hover {
+  text-decoration: underline;
+}
+
+.depths-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4.5vw, 3.25rem) 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+@media (max-width: 720px) {
+  .depths-nav {
+    top: auto;
+    bottom: 0.9rem;
+    max-width: calc(100vw - 1.5rem);
+    overflow-x: auto;
+  }
+
+  .depths-container {
+    padding-top: 3.5rem;
+    gap: 3.5rem;
+  }
+
+  .section-landing-pad {
+    width: 52px;
+    height: 52px;
+  }
+}

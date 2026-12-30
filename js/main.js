@@ -143,152 +143,226 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 3. Mount Grand Winter Tree & Wire Branch Buttons + Info Modal
+   * 3. Mount Grand Winter Tree, Render Scrollable Sections & Wire Boy Snow-Dive
    * ------------------------------------------------------------------------ */
   const treeMount = document.getElementById('winter-tree-mount');
   const winterTree = treeMount && window.createWinterTree ? window.createWinterTree(treeMount) : null;
   window.portfolioTree = winterTree;
 
-  const infoModal = document.getElementById('info-modal');
-  const infoDialog = document.getElementById('info-modal-dialog');
-  const infoTitle = document.getElementById('info-modal-title');
-  const infoSubtitle = document.getElementById('info-modal-subtitle');
-  const infoBody = document.getElementById('info-modal-body');
-  const infoCloseBtn = document.getElementById('info-modal-close');
-  const branchBtns = Array.from(document.querySelectorAll('.branch-btn[data-section]'));
-  const modalTabs = Array.from(document.querySelectorAll('.info-modal__tab[data-tab]'));
+  const depthsContainer = document.getElementById('depths-container');
+  const depthsNav = document.getElementById('depths-nav');
+  const boyDiveCanvas = document.getElementById('boy-dive-canvas');
+  const boyDiver = boyDiveCanvas && window.createBoyDiver ? window.createBoyDiver(boyDiveCanvas, winterTree) : null;
+  window.portfolioDiver = boyDiver;
 
-  let activeSectionKey = '';
+  const SECTION_ORDER = [
+    { key: 'education', num: '01' },
+    { key: 'qualifications', num: '02' },
+    { key: 'projects', num: '03' },
+    { key: 'certificates', num: '04' }
+  ];
 
-  const renderSection = sectionKey => {
+  const sectionEls = {};
+
+  const renderScrollableSections = () => {
+    if (!depthsContainer) return;
     const dataset = window.PORTFOLIO_DATA || {};
-    const section = dataset[sectionKey];
-    if (!section || !infoDialog || !infoBody) return;
+    depthsContainer.innerHTML = '';
 
-    activeSectionKey = sectionKey;
-    infoDialog.style.setProperty('--modal-accent', section.accent || '#7dd3fc');
-    infoTitle.textContent = section.title;
-    infoSubtitle.textContent = section.subtitle || '';
+    SECTION_ORDER.forEach(({ key, num }) => {
+      const data = dataset[key];
+      if (!data) return;
 
-    branchBtns.forEach(btn => {
-      btn.classList.toggle('is-active', btn.dataset.section === sectionKey);
+      const section = document.createElement('section');
+      section.id = `section-${key}`;
+      section.className = `portfolio-section portfolio-section--${key}`;
+      section.dataset.sectionKey = key;
+
+      const header = document.createElement('header');
+      header.className = 'section-header';
+      header.innerHTML = `
+        <div>
+          <div class="section-eyebrow">
+            <span class="section-dot" aria-hidden="true"></span>
+            <span>${num} · Swain Pradhan</span>
+          </div>
+          <h2 class="section-title">${data.title}</h2>
+          <p class="section-subtitle">${data.subtitle || ''}</p>
+        </div>
+        <div class="section-landing-pad" aria-hidden="true"></div>
+      `;
+      section.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'section-grid';
+
+      (data.items || []).forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'section-card';
+
+        const top = document.createElement('div');
+        top.className = 'section-card__top';
+        if (item.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'section-card__badge';
+          badge.textContent = item.badge;
+          top.appendChild(badge);
+        }
+        if (item.meta) {
+          const meta = document.createElement('span');
+          meta.className = 'section-card__meta';
+          meta.textContent = item.meta;
+          top.appendChild(meta);
+        }
+        card.appendChild(top);
+
+        if (item.heading) {
+          const h3 = document.createElement('h3');
+          h3.className = 'section-card__heading';
+          h3.textContent = item.heading;
+          card.appendChild(h3);
+        }
+
+        if (item.detail) {
+          const p = document.createElement('p');
+          p.className = 'section-card__detail';
+          p.textContent = item.detail;
+          card.appendChild(p);
+        }
+
+        if (Array.isArray(item.tags) && item.tags.length > 0) {
+          const tagsWrap = document.createElement('div');
+          tagsWrap.className = 'section-card__tags';
+          item.tags.forEach(tagText => {
+            const tag = document.createElement('span');
+            tag.className = 'section-card__tag';
+            tag.textContent = tagText;
+            tagsWrap.appendChild(tag);
+          });
+          card.appendChild(tagsWrap);
+        }
+
+        if (item.linkUrl) {
+          const link = document.createElement('a');
+          link.className = 'section-card__link';
+          link.href = item.linkUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = `${item.linkLabel || 'Open link'} ->`;
+          card.appendChild(link);
+        }
+
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      depthsContainer.appendChild(section);
+      sectionEls[key] = section;
     });
+  };
+
+  renderScrollableSections();
+
+  const branchBtns = Array.from(document.querySelectorAll('.branch-btn[data-section]'));
+  const navSectionBtns = Array.from(document.querySelectorAll('[data-nav-section]'));
+  const scrollTopBtns = Array.from(document.querySelectorAll('[data-scroll-top]'));
+  let arrivePulseTimer = 0;
+
+  const setActiveNav = key => {
+    navSectionBtns.forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.navSection === key);
+    });
+  };
+
+  const navigateWithBoyDive = sectionKey => {
+    const targetEl = sectionEls[sectionKey];
+    if (!targetEl) return;
+
+    const dataset = window.PORTFOLIO_DATA || {};
+    const accent = dataset[sectionKey] ? dataset[sectionKey].accent : '#7dd3fc';
+
+    setActiveNav(sectionKey);
     if (winterTree) winterTree.setHighlightedBranch(sectionKey);
 
-    modalTabs.forEach(tab => {
-      const isCurrent = tab.dataset.tab === sectionKey;
-      tab.classList.toggle('is-active', isCurrent);
-      tab.setAttribute('aria-selected', String(isCurrent));
-    });
+    const highlightArrival = () => {
+      Object.values(sectionEls).forEach(el => el.classList.remove('is-arrived'));
+      targetEl.classList.add('is-arrived');
+      if (arrivePulseTimer) window.clearTimeout(arrivePulseTimer);
+      arrivePulseTimer = window.setTimeout(() => {
+        targetEl.classList.remove('is-arrived');
+      }, 2400);
+    };
 
-    infoBody.innerHTML = '';
-    (section.items || []).forEach(item => {
-      const card = document.createElement('article');
-      card.className = 'info-card';
-
-      const top = document.createElement('div');
-      top.className = 'info-card__top';
-      if (item.badge) {
-        const badge = document.createElement('span');
-        badge.className = 'info-card__badge';
-        badge.textContent = item.badge;
-        top.appendChild(badge);
-      }
-      if (item.meta) {
-        const meta = document.createElement('span');
-        meta.className = 'info-card__meta';
-        meta.textContent = item.meta;
-        top.appendChild(meta);
-      }
-      card.appendChild(top);
-
-      if (item.heading) {
-        const h3 = document.createElement('h3');
-        h3.className = 'info-card__heading';
-        h3.textContent = item.heading;
-        card.appendChild(h3);
-      }
-
-      if (item.detail) {
-        const p = document.createElement('p');
-        p.className = 'info-card__detail';
-        p.textContent = item.detail;
-        card.appendChild(p);
-      }
-
-      if (Array.isArray(item.tags) && item.tags.length > 0) {
-        const tagsWrap = document.createElement('div');
-        tagsWrap.className = 'info-card__tags';
-        item.tags.forEach(tagText => {
-          const tag = document.createElement('span');
-          tag.className = 'info-card__tag';
-          tag.textContent = tagText;
-          tagsWrap.appendChild(tag);
-        });
-        card.appendChild(tagsWrap);
-      }
-
-      if (item.linkUrl) {
-        const link = document.createElement('a');
-        link.className = 'info-card__link';
-        link.href = item.linkUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = `${item.linkLabel || 'Open link'} ->`;
-        card.appendChild(link);
-      }
-
-      infoBody.appendChild(card);
-    });
-  };
-
-  const openInfoModal = sectionKey => {
-    if (!infoModal) return;
-    renderSection(sectionKey);
-    infoModal.hidden = false;
-    if (infoCloseBtn) infoCloseBtn.focus();
-  };
-
-  const closeInfoModal = () => {
-    if (!infoModal || infoModal.hidden) return;
-    infoModal.hidden = true;
-    const prevBtn = branchBtns.find(btn => btn.dataset.section === activeSectionKey);
-    branchBtns.forEach(btn => btn.classList.remove('is-active'));
-    if (winterTree) winterTree.setHighlightedBranch('');
-    activeSectionKey = '';
-    if (prevBtn) prevBtn.focus();
+    if (boyDiver) {
+      boyDiver.diveToSection(targetEl, { accent, onArrive: highlightArrival });
+    } else {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      highlightArrival();
+    }
   };
 
   branchBtns.forEach(btn => {
     const key = btn.dataset.section;
-    btn.addEventListener('click', () => openInfoModal(key));
+    btn.addEventListener('click', () => navigateWithBoyDive(key));
     btn.addEventListener('mouseenter', () => {
       if (winterTree) winterTree.setHighlightedBranch(key);
     });
     btn.addEventListener('mouseleave', () => {
-      if (winterTree) winterTree.setHighlightedBranch(activeSectionKey);
+      if (winterTree) winterTree.setHighlightedBranch('');
     });
     btn.addEventListener('focus', () => {
       if (winterTree) winterTree.setHighlightedBranch(key);
     });
     btn.addEventListener('blur', () => {
-      if (winterTree) winterTree.setHighlightedBranch(activeSectionKey);
+      if (winterTree) winterTree.setHighlightedBranch('');
     });
   });
 
-  modalTabs.forEach(tab => {
-    tab.addEventListener('click', () => renderSection(tab.dataset.tab));
+  navSectionBtns.forEach(btn => {
+    btn.addEventListener('click', () => navigateWithBoyDive(btn.dataset.navSection));
   });
 
-  if (infoCloseBtn) infoCloseBtn.addEventListener('click', closeInfoModal);
-  if (infoModal) {
-    infoModal.addEventListener('click', event => {
-      if (event.target.hasAttribute('data-close-modal')) closeInfoModal();
+  const scrollBackToTree = () => {
+    if (boyDiver) boyDiver.stop(true);
+    if (winterTree) winterTree.setHighlightedBranch('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  scrollTopBtns.forEach(btn => btn.addEventListener('click', scrollBackToTree));
+
+  // Show sticky depths nav below the hero + return the boy to the swing when scrolled back up to the tree
+  const heroScene = document.getElementById('hero-scene');
+  let scrollTicking = false;
+  const onScroll = () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      scrollTicking = false;
+      const y = window.scrollY;
+      const heroH = heroScene ? heroScene.offsetHeight : window.innerHeight;
+
+      if (depthsNav) {
+        depthsNav.classList.toggle('is-visible', y > heroH * 0.52);
+      }
+
+      // When user returns to the top tree view (and no dive is running), place the boy back on his swing
+      if (y < 60 && (!boyDiver || !boyDiver.isActive()) && winterTree && winterTree.setBoyOnSwing) {
+        winterTree.setBoyOnSwing(true);
+      }
+
+      // Scroll-spy active section highlight
+      const probeThreshold = window.innerHeight * 0.38;
+      let currentKey = '';
+      for (const { key } of SECTION_ORDER) {
+        const el = sectionEls[key];
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= probeThreshold) currentKey = key;
+      }
+      if (currentKey) setActiveNav(currentKey);
     });
-  }
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && infoModal && !infoModal.hidden) closeInfoModal();
-  });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
   /* --------------------------------------------------------------------------
    * 4. Foreground Pixel-Dithered Snow Drift (wraps over the tree roots & horizon)

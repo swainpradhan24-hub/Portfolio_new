@@ -13,103 +13,101 @@
   <link rel="stylesheet" href="./css/pixel-snow.css" />
   <link rel="stylesheet" href="./css/lanyard.css" />
   <link rel="stylesheet" href="./css/winter-tree.css" />
+  <link rel="stylesheet" href="./css/sections.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <!-- Full-viewport atmospheric backdrop + WebGL2 PixelSnow layer -->
+  <!-- Full-viewport fixed atmospheric sky + WebGL2 PixelSnow layer -->
   <div class="site-backdrop" aria-hidden="true">
     <div id="pixel-snow-layer" class="pixel-snow-layer"></div>
   </div>
 
-  <!-- Left/Center-Left: Grand Winter Tree with Fairy Lights, Swing & Branch Buttons -->
-  <main class="portfolio-stage">
-    <section class="winter-tree-scene" aria-label="Winter tree portfolio navigation">
-      <div class="winter-tree-shadow" aria-hidden="true"></div>
-      <div class="winter-tree-stage">
-        <div id="winter-tree-mount" class="winter-tree-canvas-wrap"></div>
-        <nav class="tree-branch-nav" aria-label="Portfolio sections">
-          <button
-            type="button"
-            class="branch-btn branch-btn--education"
-            data-section="education"
-          >
-            <span class="branch-btn__index">01</span>
-            <span class="branch-btn__label">Education</span>
-            <span class="branch-btn__arrow" aria-hidden="true">&#8599;</span>
-          </button>
+  <!-- Top Hero (100vh): Grand Winter Tree + Swinging Boy + 3D Lanyard + Snowbank -->
+  <section id="hero-scene" class="hero-scene">
+    <div class="portfolio-stage">
+      <div class="winter-tree-scene" aria-label="Winter tree portfolio navigation">
+        <div class="winter-tree-shadow" aria-hidden="true"></div>
+        <div class="winter-tree-stage">
+          <div id="winter-tree-mount" class="winter-tree-canvas-wrap"></div>
+          <nav class="tree-branch-nav" aria-label="Portfolio sections">
+            <button
+              type="button"
+              class="branch-btn branch-btn--education"
+              data-section="education"
+            >
+              <span class="branch-btn__index">01</span>
+              <span class="branch-btn__label">Education</span>
+              <span class="branch-btn__arrow" aria-hidden="true">&#8595;</span>
+            </button>
 
-          <button
-            type="button"
-            class="branch-btn branch-btn--qualifications"
-            data-section="qualifications"
-          >
-            <span class="branch-btn__index">02</span>
-            <span class="branch-btn__label">Qualifications</span>
-            <span class="branch-btn__arrow" aria-hidden="true">&#8599;</span>
-          </button>
+            <button
+              type="button"
+              class="branch-btn branch-btn--qualifications"
+              data-section="qualifications"
+            >
+              <span class="branch-btn__index">02</span>
+              <span class="branch-btn__label">Qualifications</span>
+              <span class="branch-btn__arrow" aria-hidden="true">&#8595;</span>
+            </button>
 
-          <button
-            type="button"
-            class="branch-btn branch-btn--projects"
-            data-section="projects"
-          >
-            <span class="branch-btn__index">03</span>
-            <span class="branch-btn__label">Projects</span>
-            <span class="branch-btn__arrow" aria-hidden="true">&#8599;</span>
-          </button>
+            <button
+              type="button"
+              class="branch-btn branch-btn--projects"
+              data-section="projects"
+            >
+              <span class="branch-btn__index">03</span>
+              <span class="branch-btn__label">Projects</span>
+              <span class="branch-btn__arrow" aria-hidden="true">&#8595;</span>
+            </button>
 
-          <button
-            type="button"
-            class="branch-btn branch-btn--certificates"
-            data-section="certificates"
-          >
-            <span class="branch-btn__index">04</span>
-            <span class="branch-btn__label">Certificates</span>
-            <span class="branch-btn__arrow" aria-hidden="true">&#8599;</span>
-          </button>
-        </nav>
+            <button
+              type="button"
+              class="branch-btn branch-btn--certificates"
+              data-section="certificates"
+            >
+              <span class="branch-btn__index">04</span>
+              <span class="branch-btn__label">Certificates</span>
+              <span class="branch-btn__arrow" aria-hidden="true">&#8595;</span>
+            </button>
+          </nav>
+        </div>
       </div>
-    </section>
 
-    <!-- Right Side: Interactive 3D Physics Lanyard Pass for Swain Pradhan -->
-    <section class="lanyard-stage" aria-label="Swain Pradhan interactive 3D lanyard pass">
-      <div id="lanyard-mount" class="lanyard-mount"></div>
-      <div class="lanyard-hint" aria-hidden="true">Drag to swing · Click to flip</div>
-    </section>
+      <!-- Right Side: Interactive 3D Physics Lanyard Pass for Swain Pradhan -->
+      <div class="lanyard-stage" aria-label="Swain Pradhan interactive 3D lanyard pass">
+        <div id="lanyard-mount" class="lanyard-mount"></div>
+        <div class="lanyard-hint" aria-hidden="true">Drag to swing · Click to flip</div>
+      </div>
+    </div>
+
+    <!-- Foreground pixel-dithered snowbank at the bottom edge of the hero (boy dives right into it!) -->
+    <canvas id="snow-foreground-canvas" class="snow-foreground-canvas" aria-hidden="true"></canvas>
+  </section>
+
+  <!-- Sticky floating section bar (appears once scrolled below the snowbank) -->
+  <nav id="depths-nav" class="depths-nav" aria-label="Section navigation">
+    <button type="button" class="depths-nav__btn depths-nav__btn--top" data-scroll-top>&#8593; Tree</button>
+    <button type="button" class="depths-nav__btn" data-nav-section="education">01 Education</button>
+    <button type="button" class="depths-nav__btn" data-nav-section="qualifications">02 Qualifications</button>
+    <button type="button" class="depths-nav__btn" data-nav-section="projects">03 Projects</button>
+    <button type="button" class="depths-nav__btn" data-nav-section="certificates">04 Certificates</button>
+  </nav>
+
+  <!-- Beneath the Snow: Full Scrollable Portfolio Sections -->
+  <main id="snow-depths" class="snow-depths">
+    <div id="depths-container" class="depths-container"></div>
+
+    <footer class="depths-footer">
+      <span>Swain Pradhan · Computer Science &amp; Engineering</span>
+      <button type="button" class="glass-btn" data-scroll-top>&#8593; Back to the Tree</button>
+    </footer>
   </main>
 
-  <!-- Portfolio Info Modal opened from the branch buttons -->
-  <div id="info-modal" class="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" hidden>
-    <div class="info-modal__backdrop" data-close-modal></div>
-    <div id="info-modal-dialog" class="info-modal__dialog">
-      <header class="info-modal__header">
-        <div>
-          <div class="info-modal__eyebrow">
-            <span class="info-modal__accent-dot" aria-hidden="true"></span>
-            <span>Swain Pradhan · CSE Student</span>
-          </div>
-          <h2 id="info-modal-title" class="info-modal__title">Education</h2>
-          <p id="info-modal-subtitle" class="info-modal__subtitle"></p>
-        </div>
-        <button id="info-modal-close" class="info-modal__close" type="button" aria-label="Close panel">&times;</button>
-      </header>
-
-      <div class="info-modal__tabs" role="tablist" aria-label="Portfolio sections">
-        <button type="button" class="info-modal__tab" data-tab="education" role="tab">Education</button>
-        <button type="button" class="info-modal__tab" data-tab="qualifications" role="tab">Qualifications</button>
-        <button type="button" class="info-modal__tab" data-tab="projects" role="tab">Projects</button>
-        <button type="button" class="info-modal__tab" data-tab="certificates" role="tab">Certificates</button>
-      </div>
-
-      <div id="info-modal-body" class="info-modal__body"></div>
-    </div>
-  </div>
+  <!-- High-FPS Pixel Boy Leap & Snow-Dive Camera-Follow Overlay Canvas -->
+  <canvas id="boy-dive-canvas" class="boy-dive-canvas" aria-hidden="true"></canvas>
 
   <!-- Hidden file input for live previewing Swain's portrait photo on the 3D Lanyard card -->
   <input id="card-photo-input" type="file" accept="image/*" hidden />
-
-  <!-- Foreground pixel-dithered snowbank wrapping across the tree roots & bottom horizon -->
-  <canvas id="snow-foreground-canvas" class="snow-foreground-canvas" aria-hidden="true"></canvas>
 
   <!-- Top-right quick controls: Upload Photo + Tune Snow -->
   <aside class="snow-controls" aria-label="Portfolio controls">
@@ -248,6 +246,7 @@
   <script src="./js/lanyard-art.js"></script>
   <script src="./js/portfolio-data.js"></script>
   <script src="./js/winter-tree.js"></script>
+  <script src="./js/boy-dive.js"></script>
   <script src="./js/main.js"></script>
 </body>
 </html>

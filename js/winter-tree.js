@@ -762,9 +762,31 @@
       });
     };
 
+    const setBoyOnSwing = visible => {
+      const display = visible ? '' : 'none';
+      boyGroup.style.display = display;
+      frontHand.style.display = display;
+    };
+
+    let recoilTimer = 0;
+    const triggerSwingRecoil = () => {
+      swingRig.classList.remove('is-recoiling');
+      void swingRig.getBoundingClientRect();
+      swingRig.classList.add('is-recoiling');
+      if (recoilTimer) window.clearTimeout(recoilTimer);
+      recoilTimer = window.setTimeout(() => {
+        swingRig.classList.remove('is-recoiling');
+      }, 1500);
+    };
+
+    const getBoyScreenRect = () => boyGroup.getBoundingClientRect();
+
     return {
       svg,
-      setHighlightedBranch
+      setHighlightedBranch,
+      setBoyOnSwing,
+      triggerSwingRecoil,
+      getBoyScreenRect
     };
   }
 

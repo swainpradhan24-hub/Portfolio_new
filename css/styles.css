@@ -80,6 +80,15 @@ body {
   height: 100%;
 }
 
+/* Full-viewport top hero container housing the Winter Tree, 3D Lanyard & Snowbank */
+.hero-scene {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
 /* Layer 2: Hero stage — Grand Winter Tree (left) + Hanging 3D Lanyard (right) */
 .portfolio-stage {
   position: relative;
@@ -96,13 +105,13 @@ body {
   pointer-events: none;
 }
 
-/* Dedicated full-height right-side stage for the hanging 3D Lanyard */
+/* Dedicated full-height right-side stage inside the hero for the hanging 3D Lanyard */
 .lanyard-stage {
-  position: fixed;
+  position: absolute;
   top: 0;
   right: 0;
   width: min(42vw, 560px);
-  height: 100vh;
+  height: 100%;
   z-index: 8;
   pointer-events: auto;
   display: flex;
@@ -135,9 +144,9 @@ body {
   opacity: 0.85;
 }
 
-/* Layer 4: Foreground pixel-dithered snowbank wrapping across the tree roots & horizon */
+/* Layer 4: Foreground pixel-dithered snowbank at the base of the hero scene */
 .snow-foreground-canvas {
-  position: fixed;
+  position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
