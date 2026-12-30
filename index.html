@@ -12,6 +12,7 @@
   />
   <link rel="stylesheet" href="./css/pixel-snow.css" />
   <link rel="stylesheet" href="./css/reflective-card.css" />
+  <link rel="stylesheet" href="./css/pixel-tree.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -20,8 +21,52 @@
     <div id="pixel-snow-layer" class="pixel-snow-layer"></div>
   </div>
 
-  <!-- Main stage: shiny red metallic ReflectiveCard stuck in the accumulated snow -->
+  <!-- Main winter scene: Pixelated Christmas Tree (left) + Shiny Red Card (right) -->
   <main class="portfolio-stage">
+    <section class="pixel-tree-scene" aria-label="Pixelated Christmas tree portfolio menu">
+      <div class="pixel-tree-shadow" aria-hidden="true"></div>
+      <div class="pixel-tree-stage">
+        <div id="pixel-tree-mount" class="pixel-tree-canvas-wrap"></div>
+        <nav class="tree-ornaments" aria-label="Portfolio sections">
+          <button
+            type="button"
+            class="tree-ornament-btn tree-ornament-btn--education"
+            data-section="education"
+          >
+            <span class="tree-ornament-bulb" aria-hidden="true"></span>
+            <span>Education</span>
+          </button>
+
+          <button
+            type="button"
+            class="tree-ornament-btn tree-ornament-btn--qualifications"
+            data-section="qualifications"
+          >
+            <span class="tree-ornament-bulb" aria-hidden="true"></span>
+            <span>Qualifications</span>
+          </button>
+
+          <button
+            type="button"
+            class="tree-ornament-btn tree-ornament-btn--projects"
+            data-section="projects"
+          >
+            <span class="tree-ornament-bulb" aria-hidden="true"></span>
+            <span>Projects</span>
+          </button>
+
+          <button
+            type="button"
+            class="tree-ornament-btn tree-ornament-btn--certificates"
+            data-section="certificates"
+          >
+            <span class="tree-ornament-bulb" aria-hidden="true"></span>
+            <span>Certificates</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
     <section class="stuck-card-scene" aria-label="Swain Pradhan student ID card in snow">
       <div class="stuck-card-shadow" aria-hidden="true"></div>
       <div class="stuck-card-anchor">
@@ -31,14 +76,53 @@
     </section>
   </main>
 
+  <!-- Portfolio Info Modal opened from the Christmas Tree ornament buttons -->
+  <div id="info-modal" class="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" hidden>
+    <div class="info-modal__backdrop" data-close-modal></div>
+    <div id="info-modal-dialog" class="info-modal__dialog">
+      <header class="info-modal__header">
+        <div>
+          <div class="info-modal__eyebrow">
+            <span class="info-modal__accent-dot" aria-hidden="true"></span>
+            <span>Swain Pradhan · CSE Student</span>
+          </div>
+          <h2 id="info-modal-title" class="info-modal__title">Education</h2>
+          <p id="info-modal-subtitle" class="info-modal__subtitle"></p>
+        </div>
+        <button id="info-modal-close" class="info-modal__close" type="button" aria-label="Close panel">&times;</button>
+      </header>
+
+      <div class="info-modal__tabs" role="tablist" aria-label="Portfolio sections">
+        <button type="button" class="info-modal__tab" data-tab="education" role="tab">Education</button>
+        <button type="button" class="info-modal__tab" data-tab="qualifications" role="tab">Qualifications</button>
+        <button type="button" class="info-modal__tab" data-tab="projects" role="tab">Projects</button>
+        <button type="button" class="info-modal__tab" data-tab="certificates" role="tab">Certificates</button>
+      </div>
+
+      <div id="info-modal-body" class="info-modal__body"></div>
+    </div>
+  </div>
+
   <!-- Hidden file input for live previewing Swain's portrait photo on the card -->
   <input id="card-photo-input" type="file" accept="image/*" hidden />
 
-  <!-- Foreground pixel-dithered snowbank wrapping across the base of the embedded card -->
+  <!-- Foreground pixel-dithered snowbank wrapping across the base of the tree & card -->
   <canvas id="snow-foreground-canvas" class="snow-foreground-canvas" aria-hidden="true"></canvas>
 
-  <!-- Collapsible live controls to tune PixelSnow props -->
+  <!-- Collapsible live controls to tune PixelSnow props (top-right corner) -->
   <aside class="snow-controls" aria-label="PixelSnow background controls">
+    <div class="snow-toggle-row">
+      <button
+        id="toggle-panel-btn"
+        class="glass-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="snow-panel"
+      >
+        Tune Snow
+      </button>
+    </div>
+
     <div id="snow-panel" class="snow-panel" hidden>
       <div class="panel-header">
         <span class="panel-title">PixelSnow Props</span>
@@ -137,22 +221,12 @@
         <button id="copy-config-btn" class="glass-btn copy-btn" type="button">Copy Snow Config</button>
       </div>
     </div>
-
-    <div class="snow-toggle-row">
-      <button
-        id="toggle-panel-btn"
-        class="glass-btn"
-        type="button"
-        aria-expanded="false"
-        aria-controls="snow-panel"
-      >
-        Tune Snow
-      </button>
-    </div>
   </aside>
 
   <script src="./js/pixel-snow.js"></script>
   <script src="./js/reflective-card.js"></script>
+  <script src="./js/portfolio-data.js"></script>
+  <script src="./js/pixel-tree.js"></script>
   <script src="./js/main.js"></script>
 </body>
 </html>

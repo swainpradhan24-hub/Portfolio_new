@@ -82,6 +82,7 @@
     glow: 0.8,
     twinkle: 0.35,
     accumulate: false,
+    pilePeakX: 0.78,
     mouseInteraction: true,
     intro: true,
     fade: 0,
@@ -339,6 +340,7 @@ void main() {
     glow: Math.max(0, Number(raw.glow)),
     twinkle: clamp(Number(raw.twinkle), 0, 1),
     accumulate: Boolean(raw.accumulate),
+    pilePeakX: clamp(Number(raw.pilePeakX ?? 0.78), 0.05, 0.95),
     mouseInteraction: Boolean(raw.mouseInteraction),
     intro: Boolean(raw.intro),
     fade: clamp(Number(raw.fade), 0, 1),
@@ -596,10 +598,10 @@ void main() {
         const grow = (0.25 + s.density * 0.9) * dt * Math.min(1, s.speed);
         for (let i = 0; i < pile.length; i++) {
           const u = i / Math.max(1, pile.length - 1);
-          const centerBank = Math.exp(-Math.pow((u - 0.5) / 0.22, 2)) * 0.32;
+          const moundBank = Math.exp(-Math.pow((u - s.pilePeakX) / 0.22, 2)) * 0.34;
           const dune = Math.min(
             1,
-            0.52 + 0.32 * Math.sin(i * 0.045 + Math.sin(i * 0.013) * 2.1) * Math.sin(i * 0.021 + 1.3) + centerBank
+            0.5 + 0.3 * Math.sin(i * 0.045 + Math.sin(i * 0.013) * 2.1) * Math.sin(i * 0.021 + 1.3) + moundBank
           );
           if (pile[i] < cap * dune) pile[i] += grow * (0.6 + 0.8 * dune);
         }
@@ -777,10 +779,10 @@ void main() {
       const cap = Math.max(6, view.gridHeight * 0.12);
       for (let i = 0; i < pile.length; i++) {
         const u = i / Math.max(1, pile.length - 1);
-        const centerBank = Math.exp(-Math.pow((u - 0.5) / 0.22, 2)) * 0.34;
+        const moundBank = Math.exp(-Math.pow((u - s.pilePeakX) / 0.22, 2)) * 0.34;
         const dune = Math.min(
           1,
-          0.5 + 0.3 * Math.sin(i * 0.045 + Math.sin(i * 0.013) * 2.1) * Math.sin(i * 0.021 + 1.3) + centerBank
+          0.5 + 0.3 * Math.sin(i * 0.045 + Math.sin(i * 0.013) * 2.1) * Math.sin(i * 0.021 + 1.3) + moundBank
         );
         pile[i] = cap * dune * 0.78;
       }

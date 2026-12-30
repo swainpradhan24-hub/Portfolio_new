@@ -67,7 +67,8 @@ body {
   pointer-events: none;
   background:
     radial-gradient(ellipse 75% 50% at 50% 0%, var(--bg-glow), transparent 68%),
-    radial-gradient(ellipse 46% 36% at 50% 82%, var(--bg-crimson-aura), transparent 72%),
+    radial-gradient(ellipse 40% 34% at 24% 78%, rgba(34, 197, 94, 0.1), transparent 72%),
+    radial-gradient(ellipse 46% 38% at 78% 80%, var(--bg-crimson-aura), transparent 72%),
     linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
   transition: background 0.35s ease;
 }
@@ -79,17 +80,20 @@ body {
   height: 100%;
 }
 
-/* Layer 2: Hero stage with the shiny red card planted in the snowdrift */
+/* Layer 2: Hero stage — Pixelated Christmas Tree (left) + Shiny Red Card (right) */
 .portfolio-stage {
   position: relative;
   z-index: 3;
   min-height: 100vh;
   width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 2rem 1.25rem 0;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: 3.5rem clamp(1.75rem, 6.5vw, 6.5rem) 0;
   pointer-events: none;
 }
 
@@ -350,12 +354,12 @@ body.snow-no-pile .snow-foreground-canvas {
   opacity: 0;
 }
 
-/* Unobtrusive corner controls for dialing in the PixelSnow props */
+/* Unobtrusive top-right controls so the entire bottom snow horizon stays open */
 .snow-controls {
   position: fixed;
+  top: 1.15rem;
   right: 1.25rem;
-  bottom: 1.25rem;
-  z-index: 20;
+  z-index: 25;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -557,13 +561,22 @@ body.snow-no-pile .snow-foreground-canvas {
   border-radius: 10px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
+  .portfolio-stage {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.75rem;
+    padding: 4.5rem 1.25rem 0;
+  }
+
   .stuck-card-anchor {
-    transform: translateY(20px) rotate(-4.5deg) scale(0.92);
+    transform: translateY(14px) rotate(-4.5deg) scale(0.92);
+    transform-origin: 50% 88%;
   }
 
   .stuck-card-anchor:hover {
-    transform: translateY(15px) rotate(-3.5deg) scale(0.92);
+    transform: translateY(10px) rotate(-3.5deg) scale(0.92);
   }
 
   .snow-foreground-canvas {
@@ -571,7 +584,7 @@ body.snow-no-pile .snow-foreground-canvas {
   }
 
   .snow-controls {
+    top: 0.85rem;
     right: 0.85rem;
-    bottom: 0.85rem;
   }
 }

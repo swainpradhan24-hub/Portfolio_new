@@ -20,6 +20,7 @@
     glow: 0.8,
     twinkle: 0.35,
     accumulate: true,
+    pilePeakX: 0.78,
     mouseInteraction: true,
     intro: true,
     fade: 0,
@@ -211,11 +212,171 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 3. Foreground Pixel-Dithered Snow Drift (wraps over the card's buried edge)
+   * 2b. Mount Pixelated Christmas Tree & Wire Ornament Info Modal
+   * ------------------------------------------------------------------------ */
+  const treeMount = document.getElementById('pixel-tree-mount');
+  if (treeMount && window.createPixelTree) {
+    window.portfolioTree = window.createPixelTree(treeMount);
+  }
+
+  const infoModal = document.getElementById('info-modal');
+  const infoDialog = document.getElementById('info-modal-dialog');
+  const infoTitle = document.getElementById('info-modal-title');
+  const infoSubtitle = document.getElementById('info-modal-subtitle');
+  const infoBody = document.getElementById('info-modal-body');
+  const infoCloseBtn = document.getElementById('info-modal-close');
+  const ornamentBtns = Array.from(document.querySelectorAll('.tree-ornament-btn[data-section]'));
+  const modalTabs = Array.from(document.querySelectorAll('.info-modal__tab[data-tab]'));
+
+  let activeSectionKey = '';
+
+  const renderSection = sectionKey => {
+    const dataset = window.PORTFOLIO_DATA || {};
+    const section = dataset[sectionKey];
+    if (!section || !infoDialog || !infoBody) return;
+
+    activeSectionKey = sectionKey;
+    infoDialog.style.setProperty('--modal-accent', section.accent || '#38bdf8');
+    infoTitle.textContent = section.title;
+    infoSubtitle.textContent = section.subtitle || '';
+
+    ornamentBtns.forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.section === sectionKey);
+    });
+    modalTabs.forEach(tab => {
+      const isCurrent = tab.dataset.tab === sectionKey;
+      tab.classList.toggle('is-active', isCurrent);
+      tab.setAttribute('aria-selected', String(isCurrent));
+    });
+
+    infoBody.innerHTML = '';
+    (section.items || []).forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'info-card';
+
+      const top = document.createElement('div');
+      top.className = 'info-card__top';
+      if (item.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'info-card__badge';
+        badge.textContent = item.badge;
+        top.appendChild(badge);
+      }
+      if (item.meta) {
+        const meta = document.createElement('span');
+        meta.className = 'info-card__meta';
+        meta.textContent = item.meta;
+        top.appendChild(meta);
+      }
+      card.appendChild(top);
+
+      if (item.heading) {
+        const h3 = document.createElement('h3');
+        h3.className = 'info-card__heading';
+        h3.textContent = item.heading;
+        card.appendChild(h3);
+      }
+
+      if (item.detail) {
+        const p = document.createElement('p');
+        p.className = 'info-card__detail';
+        p.textContent = item.detail;
+        card.appendChild(p);
+      }
+
+      if (Array.isArray(item.tags) && item.tags.length > 0) {
+        const tagsWrap = document.createElement('div');
+        tagsWrap.className = 'info-card__tags';
+        item.tags.forEach(tagText => {
+          const tag = document.createElement('span');
+          tag.className = 'info-card__tag';
+          tag.textContent = tagText;
+          tagsWrap.appendChild(tag);
+        });
+        card.appendChild(tagsWrap);
+      }
+
+      if (item.linkUrl) {
+        const link = document.createElement('a');
+        link.className = 'info-card__link';
+        link.href = item.linkUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `${item.linkLabel || 'Open link'} ->`;
+        card.appendChild(link);
+      }
+
+      infoBody.appendChild(card);
+    });
+  };
+
+  const openInfoModal = sectionKey => {
+    if (!infoModal) return;
+    renderSection(sectionKey);
+    infoModal.hidden = false;
+    if (infoCloseBtn) infoCloseBtn.focus();
+  };
+
+  const closeInfoModal = () => {
+    if (!infoModal || infoModal.hidden) return;
+    infoModal.hidden = true;
+    const prevBtn = ornamentBtns.find(btn => btn.dataset.section === activeSectionKey);
+    ornamentBtns.forEach(btn => btn.classList.remove('is-active'));
+    activeSectionKey = '';
+    if (prevBtn) prevBtn.focus();
+  };
+
+  ornamentBtns.forEach(btn => {
+    btn.addEventListener('click', () => openInfoModal(btn.dataset.section));
+  });
+
+  modalTabs.forEach(tab => {
+    tab.addEventListener('click', () => renderSection(tab.dataset.tab));
+  });
+
+  if (infoCloseBtn) infoCloseBtn.addEventListener('click', closeInfoModal);
+  if (infoModal) {
+    infoModal.addEventListener('click', event => {
+      if (event.target.hasAttribute('data-close-modal')) closeInfoModal();
+    });
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && infoModal && !infoModal.hidden) closeInfoModal();
+  });
+
+  /* --------------------------------------------------------------------------
+   * 3. Foreground Pixel-Dithered Snow Drift (wraps over tree base & card base)
    * ------------------------------------------------------------------------ */
   const fgCanvas = document.getElementById('snow-foreground-canvas');
   const fgCtx = fgCanvas ? fgCanvas.getContext('2d') : null;
+  const cardAnchor = document.querySelector('.stuck-card-anchor');
+  const treeStage = document.querySelector('.pixel-tree-stage');
   const BAYER_4X4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+  const getSceneMetrics = () => {
+    const cssW = window.innerWidth || 1280;
+    const cardRect = cardAnchor ? cardAnchor.getBoundingClientRect() : null;
+    const treeRect = treeStage ? treeStage.getBoundingClientRect() : null;
+
+    const card =
+      cardRect && cardRect.width > 0
+        ? {
+            centerX: cardRect.left + cardRect.width * 0.5,
+            halfWidth: cardRect.width * 0.52,
+            normX: Math.min(0.95, Math.max(0.05, (cardRect.left + cardRect.width * 0.5) / cssW))
+          }
+        : { centerX: cssW * 0.78, halfWidth: 165, normX: 0.78 };
+
+    const tree =
+      treeRect && treeRect.width > 0
+        ? {
+            centerX: treeRect.left + treeRect.width * 0.5,
+            halfWidth: treeRect.width * 0.36
+          }
+        : { centerX: cssW * 0.24, halfWidth: 145 };
+
+    return { card, tree };
+  };
 
   const parseHexRgb = hex => {
     const clean = String(hex || '#ffffff').replace('#', '');
@@ -249,26 +410,31 @@
     const data = img.data;
     const [baseR, baseG, baseB] = parseHexRgb(cfg.color);
 
-    const cardHalfCols = Math.min(cols * 0.25, 165 / px);
-    const centerCol = cols * 0.5;
+    const { card, tree } = getSceneMetrics();
+    const cardHalfCols = Math.max(12, card.halfWidth / px);
+    const centerCol = card.centerX / px;
+    const treeHalfCols = Math.max(12, tree.halfWidth / px);
+    const treeCenterCol = tree.centerX / px;
 
     for (let x = 0; x < cols; x++) {
-      // Rolling foreground snowbank that cradles both sides of the tilted card
-      // while keeping a clean ~42px snow lip across the very bottom edge of the card
+      // Rolling foreground snowbank cradling both the Christmas tree base (left)
+      // and the tilted shiny crimson card (right)
       const u = x / Math.max(1, cols - 1);
       const dx = (x - centerCol) / Math.max(1, cardHalfCols);
+      const tdx = (x - treeCenterCol) / Math.max(1, treeHalfCols);
       const baseWave =
-        0.26 +
-        0.08 * Math.sin(x * 0.055 + Math.sin(x * 0.017) * 1.9) +
+        0.24 +
+        0.075 * Math.sin(x * 0.055 + Math.sin(x * 0.017) * 1.9) +
         0.045 * Math.cos(x * 0.028 + 0.8);
-      const leftShoulder = Math.exp(-Math.pow((dx + 1.08) / 0.52, 2)) * 0.28;
-      const rightShoulder = Math.exp(-Math.pow((dx - 1.02) / 0.55, 2)) * 0.32;
+      const treeMound = Math.exp(-Math.pow(tdx / 0.85, 2)) * 0.24;
+      const leftShoulder = Math.exp(-Math.pow((dx + 1.08) / 0.52, 2)) * 0.26;
+      const rightShoulder = Math.exp(-Math.pow((dx - 1.02) / 0.55, 2)) * 0.3;
       const centerLip = Math.exp(-Math.pow((dx - 0.12) / 0.85, 2)) * 0.14;
-      const edgeLift = Math.pow(Math.abs(u - 0.5) * 2, 2.2) * 0.12;
+      const edgeLift = Math.pow(Math.abs(u - 0.5) * 2, 2.2) * 0.1;
 
       const heightRows = Math.min(
         rows - 2,
-        Math.max(4, Math.round(rows * (baseWave + leftShoulder + rightShoulder + centerLip + edgeLift)))
+        Math.max(4, Math.round(rows * (baseWave + treeMound + leftShoulder + rightShoulder + centerLip + edgeLift)))
       );
       const crestY = rows - heightRows;
 
@@ -322,8 +488,14 @@
     fgRaf = window.setTimeout(() => requestAnimationFrame(tickForeground), 380);
   };
 
-  window.addEventListener('resize', drawForegroundDrift, { passive: true });
-  drawForegroundDrift();
+  const syncCardSnowAlignment = () => {
+    const { card } = getSceneMetrics();
+    snow.update({ pilePeakX: card.normX });
+    drawForegroundDrift();
+  };
+
+  window.addEventListener('resize', syncCardSnowAlignment, { passive: true });
+  syncCardSnowAlignment();
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     tickForeground(performance.now());
   }
