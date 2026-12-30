@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — PixelSnow Background</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/pixel-snow.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Full-viewport atmospheric backdrop + WebGL2 PixelSnow layer -->
+  <div class="site-backdrop" aria-hidden="true">
+    <div id="pixel-snow-layer" class="pixel-snow-layer"></div>
+  </div>
+
+  <!-- Portfolio content shell (ready for hero, projects, about & contact sections) -->
+  <main class="portfolio-shell">
+    <section id="stage-placeholder" class="stage-placeholder">
+      <div class="stage-pill">
+        <span class="stage-pill-dot"></span>
+        <span>Background Live · Move Cursor to Stir</span>
+      </div>
+      <h1 class="stage-title">Your Portfolio</h1>
+      <p class="stage-subtitle">
+        Powered by the interactive WebGL2 PixelSnow canvas. Ready for your hero,
+        projects, and story whenever you want to add them.
+      </p>
+    </section>
+  </main>
+
+  <!-- Collapsible live controls to tune PixelSnow props -->
+  <aside class="snow-controls" aria-label="PixelSnow background controls">
+    <div id="snow-panel" class="snow-panel" hidden>
+      <div class="panel-header">
+        <span class="panel-title">PixelSnow Props</span>
+        <button id="reset-snow-btn" class="panel-reset" type="button">Reset</button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <span>Variant</span>
+        </div>
+        <div class="variant-pills">
+          <button type="button" class="variant-pill is-active" data-variant="snowflake">Snowflake</button>
+          <button type="button" class="variant-pill" data-variant="round">Round</button>
+          <button type="button" class="variant-pill" data-variant="square">Square</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-row color-row">
+          <label for="snow-color">Color</label>
+          <div class="color-picker-wrap">
+            <span id="snow-color-val" class="control-value">#ffffff</span>
+            <input id="snow-color" type="color" value="#ffffff" />
+          </div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="snow-density">Density</label>
+          <span id="snow-density-val" class="control-value">0.50</span>
+        </div>
+        <input id="snow-density" type="range" min="0" max="1" step="0.05" value="0.5" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="snow-speed">Speed</label>
+          <span id="snow-speed-val" class="control-value">1.00</span>
+        </div>
+        <input id="snow-speed" type="range" min="-2" max="3" step="0.1" value="1" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="snow-wind">Wind</label>
+          <span id="snow-wind-val" class="control-value">0.25</span>
+        </div>
+        <input id="snow-wind" type="range" min="-2" max="2" step="0.05" value="0.25" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="snow-flake-size">Flake Size</label>
+          <span id="snow-flake-size-val" class="control-value">1.00</span>
+        </div>
+        <input id="snow-flake-size" type="range" min="0" max="2" step="0.05" value="1" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="snow-pixel-size">Pixel Size</label>
+          <span id="snow-pixel-size-val" class="control-value">3</span>
+        </div>
+        <input id="snow-pixel-size" type="range" min="1" max="8" step="1" value="3" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="snow-glow">Glow</label>
+          <span id="snow-glow-val" class="control-value">0.80</span>
+        </div>
+        <input id="snow-glow" type="range" min="0" max="2" step="0.05" value="0.8" />
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-chip">
+          <input id="snow-mouse" type="checkbox" checked />
+          <span>Mouse Stir</span>
+        </label>
+        <label class="toggle-chip">
+          <input id="snow-accumulate" type="checkbox" />
+          <span>Accumulate</span>
+        </label>
+        <label class="toggle-chip">
+          <input id="snow-light" type="checkbox" />
+          <span>Light Mode</span>
+        </label>
+        <label class="toggle-chip">
+          <input id="snow-paused" type="checkbox" />
+          <span>Paused</span>
+        </label>
+      </div>
+
+      <div class="panel-footer">
+        <button id="copy-config-btn" class="glass-btn copy-btn" type="button">Copy Snow Config</button>
+      </div>
+    </div>
+
+    <div class="snow-toggle-row">
+      <button id="toggle-stage-btn" class="glass-btn" type="button">Clean View</button>
+      <button
+        id="toggle-panel-btn"
+        class="glass-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="snow-panel"
+      >
+        Tune Snow
+      </button>
+    </div>
+  </aside>
+
+  <script src="./js/pixel-snow.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
