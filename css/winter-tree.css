@@ -3,6 +3,7 @@
 .winter-tree-scene {
   position: relative;
   flex: 1 1 auto;
+  max-width: calc(100% - min(40vw, 520px));
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
@@ -66,6 +67,77 @@
 
 .wt-branch-group.is-highlighted .wt-snow-crest {
   opacity: 1;
+}
+
+/* Warm twinkling fairy lights draped across the winter branches */
+.wt-fairy-bulb {
+  animation-duration: 3.8s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.wt-fairy-bulb--p1 {
+  animation-name: wtLightGlowA;
+  animation-delay: 0s;
+}
+
+.wt-fairy-bulb--p2 {
+  animation-name: wtLightGlowB;
+  animation-delay: 0.9s;
+}
+
+.wt-fairy-bulb--p3 {
+  animation-name: wtLightGlowA;
+  animation-delay: 1.85s;
+}
+
+.wt-fairy-bulb--p4 {
+  animation-name: wtLightGlowB;
+  animation-delay: 2.7s;
+}
+
+@keyframes wtLightGlowA {
+  0%, 100% {
+    opacity: 0.98;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+@keyframes wtLightGlowB {
+  0%, 100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Gently swaying rope swing with the pixelated boy in a Christmas hat */
+.wt-swing-rig {
+  animation: wtSwingPendulum 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.wt-pixel-boy {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+
+@keyframes wtSwingPendulum {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-fairy-bulb,
+  .wt-swing-rig {
+    animation: none;
+  }
 }
 
 body.theme-light .wt-limb,
@@ -491,6 +563,7 @@ body.theme-light .info-card__tag {
 @media (max-width: 900px) {
   .winter-tree-scene {
     width: 100%;
+    max-width: 100%;
     justify-content: center;
     margin-bottom: 1rem;
   }

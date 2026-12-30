@@ -63,7 +63,7 @@ window.PORTFOLIO_DATA = {
         badge: 'Featured',
         heading: 'Interactive Winter Portfolio',
         meta: 'HTML · CSS · Vanilla JS · WebGL2',
-        detail: 'This interactive winter-themed portfolio featuring a real-time WebGL2 pixel snow simulation, anodized crimson ReflectiveCard, and a sweeping silhouetted winter tree whose branches showcase portfolio sections.',
+        detail: 'This interactive winter-themed portfolio featuring a real-time WebGL2 pixel snow simulation, a 3D physics-driven Three.js lanyard pass, and a sweeping silhouetted winter tree with fairy lights and branch navigation.',
         tags: ['WebGL2', 'Shaders', 'Pixel Art', 'Zero-Build'],
         linkLabel: 'View on GitHub',
         linkUrl: 'https://github.com/swainpradhan24-hub/Portfolio_new'

@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  // Once you upload your photo into ./assets/profile.jpg, set PHOTO_SRC = './assets/profile.jpg'.
-  // Until then, click the photo frame on the red card anytime to preview a local photo immediately.
+  // Once you upload your photo at ./assets/profile.jpg, set PHOTO_SRC = './assets/profile.jpg'.
+  // Until then, click "Upload Photo" in the top-right to preview your portrait on the 3D lanyard card!
   const PHOTO_SRC = '';
   const PHOTO_STORAGE_KEY = 'swain_portfolio_card_photo';
 
@@ -20,7 +20,7 @@
     glow: 0.8,
     twinkle: 0.35,
     accumulate: true,
-    pilePeakX: 0.78,
+    pilePeakX: 0.28,
     mouseInteraction: true,
     intro: true,
     fade: 0,
@@ -38,181 +38,112 @@
   window.portfolioSnow = snow;
 
   /* --------------------------------------------------------------------------
-   * 2. Build & Mount Shiny Red ReflectiveCard for Swain Pradhan (CSE Student)
+   * 2. Mount 3D Physics Lanyard (Swain Pradhan — Shiny Red CSE Student Pass)
    * ------------------------------------------------------------------------ */
-  const cardMount = document.getElementById('reflective-card-mount');
+  const lanyardMount = document.getElementById('lanyard-mount');
   const photoInput = document.getElementById('card-photo-input');
+  const uploadPhotoBtn = document.getElementById('upload-photo-btn');
 
-  const buildStudentCardContent = () => {
-    const frag = document.createDocumentFragment();
-    const icons = window.REFLECTIVE_CARD_ICONS || {};
+  let lanyardInstance = null;
+  let currentFrontUrl = '';
+  const backUrl = window.LanyardArt ? window.LanyardArt.createBackCardUrl() : '';
+  const strapUrl = window.LanyardArt ? window.LanyardArt.createStrapUrl() : '';
 
-    // Top header: Verified badge + Active status
-    const header = document.createElement('div');
-    header.className = 'reflective-card__header';
-    header.innerHTML = `
-      <span class="reflective-card__badge">
-        ${icons.checkmarkBadge || ''}
-        <span>Verified</span>
-      </span>
-      <span class="reflective-card__status">
-        <span class="reflective-card__dot"></span>
-        <span>CSE</span>
-      </span>
-    `;
-    frag.appendChild(header);
-
-    // Center portrait slot (supports both static PHOTO_SRC and live click-to-preview upload)
-    const photoSlot = document.createElement('div');
-    photoSlot.className = 'card-photo-slot';
-    photoSlot.setAttribute('role', 'button');
-    photoSlot.setAttribute('tabindex', '0');
-    photoSlot.setAttribute('aria-label', 'Upload or preview portrait photo for Swain Pradhan');
-    photoSlot.innerHTML = `
-      <img class="card-photo-img" alt="Swain Pradhan portrait" />
-      <div class="card-photo-empty">
-        <div class="card-photo-avatar" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="8.5" r="3.5" />
-            <path d="M5.5 19.2c1.4-3 3.7-4.5 6.5-4.5s5.1 1.5 6.5 4.5" />
-          </svg>
-        </div>
-        <span class="card-photo-caption">Photo Slot</span>
-        <span class="card-photo-hint">Click to preview · assets/profile.jpg</span>
-      </div>
-      <div class="card-photo-actions">
-        <button type="button" class="card-photo-chip" data-action="change">Change</button>
-        <button type="button" class="card-photo-chip" data-action="clear">Clear</button>
-      </div>
-    `;
-    frag.appendChild(photoSlot);
-
-    // Identity block
-    const identity = document.createElement('div');
-    identity.className = 'reflective-card__identity';
-    identity.innerHTML = `
-      <h3 class="reflective-card__name">Swain Pradhan</h3>
-      <p class="reflective-card__role">CSE Student</p>
-    `;
-    frag.appendChild(identity);
-
-    // Footer with Department & fingerprint emblem
-    const footer = document.createElement('div');
-    footer.className = 'reflective-card__footer';
-    footer.innerHTML = `
-      <div class="reflective-card__id">
-        <span class="reflective-card__label">Program</span>
-        <span class="reflective-card__value">B.TECH · CSE</span>
-      </div>
-      <span class="reflective-card__tile">${icons.fingerprint || ''}</span>
-    `;
-    frag.appendChild(footer);
-
-    // Wire photo preview state
-    const imgEl = photoSlot.querySelector('.card-photo-img');
-    const setPhoto = src => {
-      if (src) {
-        imgEl.src = src;
-        photoSlot.classList.add('has-photo');
-      } else {
-        imgEl.removeAttribute('src');
-        photoSlot.classList.remove('has-photo');
+  const loadImageEl = src =>
+    new Promise(resolve => {
+      if (!src) {
+        resolve(null);
+        return;
       }
-    };
-
-    let savedPhoto = '';
-    try {
-      savedPhoto = localStorage.getItem(PHOTO_STORAGE_KEY) || '';
-    } catch (_) {
-      savedPhoto = '';
-    }
-    if (PHOTO_SRC) setPhoto(PHOTO_SRC);
-    else if (savedPhoto) setPhoto(savedPhoto);
-
-    const openPicker = () => {
-      if (photoInput) photoInput.click();
-    };
-
-    photoSlot.addEventListener('click', event => {
-      const actionBtn = event.target.closest('[data-action]');
-      if (actionBtn) {
-        event.stopPropagation();
-        const action = actionBtn.dataset.action;
-        if (action === 'clear') {
-          setPhoto('');
-          try {
-            localStorage.removeItem(PHOTO_STORAGE_KEY);
-          } catch (_) {}
-          return;
-        }
-        if (action === 'change') {
-          openPicker();
-          return;
-        }
-      }
-      openPicker();
+      const img = new Image();
+      if (!src.startsWith('data:')) img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
     });
 
-    photoSlot.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        openPicker();
-      }
-    });
-
-    if (photoInput) {
-      photoInput.addEventListener('change', () => {
-        const file = photoInput.files && photoInput.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = typeof reader.result === 'string' ? reader.result : '';
-          if (!dataUrl) return;
-          setPhoto(dataUrl);
-          if (dataUrl.length < 2_500_000) {
-            try {
-              localStorage.setItem(PHOTO_STORAGE_KEY, dataUrl);
-            } catch (_) {}
-          }
-        };
-        reader.readAsDataURL(file);
-        photoInput.value = '';
-      });
+  const buildFrontWithPhoto = async photoSrc => {
+    const img = await loadImageEl(photoSrc);
+    currentFrontUrl = window.LanyardArt ? window.LanyardArt.createFrontCardUrl(img) : '';
+    if (lanyardInstance && currentFrontUrl) {
+      lanyardInstance.update({ frontImage: currentFrontUrl });
     }
-
-    return frag;
+    return currentFrontUrl;
   };
 
-  if (cardMount && window.createReflectiveCard) {
-    window.portfolioCard = window.createReflectiveCard(cardMount, {
-      name: 'Swain Pradhan',
-      role: 'CSE Student',
-      badge: 'Verified',
-      status: 'CSE',
-      statusColor: '#4ade80',
-      idLabel: 'Program',
-      idValue: 'B.TECH · CSE',
-      theme: 'light',
-      tint: '#c8102e',
-      metalness: 1,
-      roughness: 0.24,
-      blurStrength: 6,
-      shine: 1.55,
-      bevel: 4,
-      glare: 0.72,
-      enableTilt: true,
-      tiltStrength: 12,
-      intro: true,
-      width: 316,
-      height: 486,
-      radius: 24,
-      className: 'reflective-card--crimson',
-      contentElement: buildStudentCardContent()
+  const mountLanyardWhenReady = async THREE => {
+    if (!THREE || !lanyardMount || !window.createLanyard || lanyardInstance) return;
+
+    let initialPhoto = PHOTO_SRC;
+    if (!initialPhoto) {
+      try {
+        initialPhoto = localStorage.getItem(PHOTO_STORAGE_KEY) || '';
+      } catch (_) {
+        initialPhoto = '';
+      }
+    }
+
+    const frontUrl = await buildFrontWithPhoto(initialPhoto);
+    lanyardInstance = window.createLanyard(lanyardMount, THREE, {
+      frontImage: frontUrl,
+      backImage: backUrl,
+      strapImage: strapUrl,
+      imageFit: 'cover',
+      cardColor: '#9d0c23',
+      orientation: 'portrait',
+      finish: 'metallic',
+      cornerRadius: 0.32,
+      size: 0.56,
+      anchor: 'center',
+      strapLength: 0.52,
+      strapColor: '#18080e',
+      strapWidth: 0.65,
+      metal: 'silver',
+      gravity: 1,
+      damping: 0.45,
+      elasticity: 0.55,
+      breeze: 0.5,
+      interactive: true,
+      intro: true
+    });
+    window.portfolioLanyard = lanyardInstance;
+  };
+
+  if (window.THREE) {
+    mountLanyardWhenReady(window.THREE);
+  } else {
+    window.addEventListener('three-ready', event => mountLanyardWhenReady(event.detail || window.THREE), {
+      once: true
+    });
+  }
+
+  if (uploadPhotoBtn && photoInput) {
+    uploadPhotoBtn.addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+        if (!dataUrl) return;
+        buildFrontWithPhoto(dataUrl);
+        if (dataUrl.length < 2_500_000) {
+          try {
+            localStorage.setItem(PHOTO_STORAGE_KEY, dataUrl);
+          } catch (_) {}
+        }
+        uploadPhotoBtn.textContent = 'Photo Updated';
+        window.setTimeout(() => {
+          uploadPhotoBtn.textContent = 'Upload Photo';
+        }, 1800);
+      };
+      reader.readAsDataURL(file);
+      photoInput.value = '';
     });
   }
 
   /* --------------------------------------------------------------------------
-   * 2b. Mount Grand Winter Tree & Wire Branch Buttons + Info Modal
+   * 3. Mount Grand Winter Tree & Wire Branch Buttons + Info Modal
    * ------------------------------------------------------------------------ */
   const treeMount = document.getElementById('winter-tree-mount');
   const winterTree = treeMount && window.createWinterTree ? window.createWinterTree(treeMount) : null;
@@ -360,38 +291,25 @@
   });
 
   /* --------------------------------------------------------------------------
-   * 3. Foreground Pixel-Dithered Snow Drift (wraps over tree roots & card base)
+   * 4. Foreground Pixel-Dithered Snow Drift (wraps over the tree roots & horizon)
    * ------------------------------------------------------------------------ */
   const fgCanvas = document.getElementById('snow-foreground-canvas');
   const fgCtx = fgCanvas ? fgCanvas.getContext('2d') : null;
-  const cardAnchor = document.querySelector('.stuck-card-anchor');
   const treeStage = document.querySelector('.winter-tree-stage');
   const BAYER_4X4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-  const getSceneMetrics = () => {
+  const getTreeMetrics = () => {
     const cssW = window.innerWidth || 1280;
-    const cardRect = cardAnchor ? cardAnchor.getBoundingClientRect() : null;
     const treeRect = treeStage ? treeStage.getBoundingClientRect() : null;
-
-    const card =
-      cardRect && cardRect.width > 0
-        ? {
-            centerX: cardRect.left + cardRect.width * 0.5,
-            halfWidth: cardRect.width * 0.52,
-            normX: Math.min(0.95, Math.max(0.05, (cardRect.left + cardRect.width * 0.5) / cssW))
-          }
-        : { centerX: cssW * 0.78, halfWidth: 165, normX: 0.78 };
-
-    // Trunk base sits at x = 304 / 760 (~40%) inside the winter tree stage
-    const tree =
-      treeRect && treeRect.width > 0
-        ? {
-            centerX: treeRect.left + treeRect.width * 0.4,
-            halfWidth: treeRect.width * 0.24
-          }
-        : { centerX: cssW * 0.24, halfWidth: 165 };
-
-    return { card, tree };
+    if (treeRect && treeRect.width > 0) {
+      const centerX = treeRect.left + treeRect.width * 0.4;
+      return {
+        centerX,
+        halfWidth: treeRect.width * 0.26,
+        normX: Math.min(0.95, Math.max(0.05, centerX / cssW))
+      };
+    }
+    return { centerX: cssW * 0.26, halfWidth: 165, normX: 0.26 };
   };
 
   const parseHexRgb = hex => {
@@ -402,7 +320,6 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   };
 
-  let fgRaf = 0;
   let fgTime = 0;
 
   const drawForegroundDrift = () => {
@@ -412,7 +329,7 @@
     if (!cfg.accumulate) return;
 
     const cssW = window.innerWidth;
-    const cssH = fgCanvas.clientHeight || 112;
+    const cssH = fgCanvas.clientHeight || 104;
     const px = Math.max(2, Math.round(cfg.pixelSize || 3));
     const cols = Math.ceil(cssW / px);
     const rows = Math.ceil(cssH / px);
@@ -426,36 +343,26 @@
     const data = img.data;
     const [baseR, baseG, baseB] = parseHexRgb(cfg.color);
 
-    const { card, tree } = getSceneMetrics();
-    const cardHalfCols = Math.max(12, card.halfWidth / px);
-    const centerCol = card.centerX / px;
+    const tree = getTreeMetrics();
     const treeHalfCols = Math.max(12, tree.halfWidth / px);
     const treeCenterCol = tree.centerX / px;
 
     for (let x = 0; x < cols; x++) {
-      // Rolling foreground snowbank cradling both the Christmas tree base (left)
-      // and the tilted shiny crimson card (right)
       const u = x / Math.max(1, cols - 1);
-      const dx = (x - centerCol) / Math.max(1, cardHalfCols);
       const tdx = (x - treeCenterCol) / Math.max(1, treeHalfCols);
       const baseWave =
-        0.24 +
-        0.075 * Math.sin(x * 0.055 + Math.sin(x * 0.017) * 1.9) +
-        0.045 * Math.cos(x * 0.028 + 0.8);
-      const treeMound = Math.exp(-Math.pow(tdx / 0.85, 2)) * 0.24;
-      const leftShoulder = Math.exp(-Math.pow((dx + 1.08) / 0.52, 2)) * 0.26;
-      const rightShoulder = Math.exp(-Math.pow((dx - 1.02) / 0.55, 2)) * 0.3;
-      const centerLip = Math.exp(-Math.pow((dx - 0.12) / 0.85, 2)) * 0.14;
-      const edgeLift = Math.pow(Math.abs(u - 0.5) * 2, 2.2) * 0.1;
+        0.26 +
+        0.09 * Math.sin(x * 0.05 + Math.sin(x * 0.017) * 1.9) +
+        0.05 * Math.cos(x * 0.026 + 0.9);
+      const treeMound = Math.exp(-Math.pow(tdx / 0.9, 2)) * 0.28;
+      const rightDune = Math.exp(-Math.pow((u - 0.82) / 0.22, 2)) * 0.14;
+      const edgeLift = Math.pow(Math.abs(u - 0.5) * 2, 2.2) * 0.12;
 
       const heightRows = Math.min(
         rows - 2,
-        Math.max(4, Math.round(rows * (baseWave + treeMound + leftShoulder + rightShoulder + centerLip + edgeLift)))
+        Math.max(4, Math.round(rows * (baseWave + treeMound + rightDune + edgeLift)))
       );
       const crestY = rows - heightRows;
-
-      // Subtle crimson ambient bounce on the snow right around the card base
-      const cardGlow = Math.exp(-Math.pow(dx / 1.1, 2)) * 0.14;
 
       for (let y = crestY; y < rows; y++) {
         const below = y - crestY;
@@ -465,8 +372,7 @@
         const shade = Math.min(1, Math.max(0, (below - 1) / 10)) * 3;
         const step3 = Math.floor(shade) + (shade - Math.floor(shade) >= threshold ? 1 : 0);
 
-        let body = Math.max(0.45, 0.96 - step3 * 0.12);
-        // Subtle sparkle glints on the top snow rows
+        const body = Math.max(0.45, 0.96 - step3 * 0.12);
         const h = Math.sin(x * 12.9898 + y * 78.233 + Math.floor(fgTime * 1.4) * 37.719) * 43758.5453;
         const glint = below <= 3 && h - Math.floor(h) > 0.992 ? 0.24 : 0;
         const lum = Math.min(1, body + crest * 0.1 + glint);
@@ -478,9 +384,8 @@
           data[idx + 2] = Math.min(255, Math.round(baseB * lum));
           data[idx + 3] = 242;
         } else {
-          // Slight cool winter-blue shadow tint + soft red bounce right near the red card
           const shadowCool = step3 * 0.035;
-          const r = Math.min(1, (baseR / 255) * lum + cardGlow * (1 - below / Math.max(1, heightRows)) * 0.45);
+          const r = Math.min(1, (baseR / 255) * lum);
           const g = Math.min(1, (baseG / 255) * (lum - shadowCool * 0.4));
           const b = Math.min(1, (baseB / 255) * Math.min(1, lum + shadowCool * 0.6));
           data[idx] = Math.round(r * 255);
@@ -494,30 +399,29 @@
     fgCtx.putImageData(img, 0, 0);
   };
 
+  const syncSnowAlignment = () => {
+    const { normX } = getTreeMetrics();
+    snow.update({ pilePeakX: normX });
+    drawForegroundDrift();
+  };
+
   const tickForeground = now => {
-    fgRaf = 0;
     const cfg = snow.getOptions();
     if (!cfg.paused && cfg.accumulate && !document.hidden) {
       fgTime = now * 0.001;
       drawForegroundDrift();
     }
-    fgRaf = window.setTimeout(() => requestAnimationFrame(tickForeground), 380);
+    window.setTimeout(() => requestAnimationFrame(tickForeground), 380);
   };
 
-  const syncCardSnowAlignment = () => {
-    const { card } = getSceneMetrics();
-    snow.update({ pilePeakX: card.normX });
-    drawForegroundDrift();
-  };
-
-  window.addEventListener('resize', syncCardSnowAlignment, { passive: true });
-  syncCardSnowAlignment();
+  window.addEventListener('resize', syncSnowAlignment, { passive: true });
+  syncSnowAlignment();
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     tickForeground(performance.now());
   }
 
   /* --------------------------------------------------------------------------
-   * 4. Collapsible Snow Tuner Controls
+   * 5. Collapsible Snow Tuner Controls
    * ------------------------------------------------------------------------ */
   const panel = document.getElementById('snow-panel');
   const togglePanelBtn = document.getElementById('toggle-panel-btn');

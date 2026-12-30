@@ -1,4 +1,4 @@
-/* Portfolio Foundation, Atmospheric Backdrop & Stuck-in-Snow Card Scene */
+/* Portfolio Foundation, Atmospheric Backdrop & Winter Tree + 3D Lanyard Layout */
 
 :root {
   --bg-top: #050811;
@@ -68,7 +68,7 @@ body {
   background:
     radial-gradient(ellipse 75% 50% at 50% 0%, var(--bg-glow), transparent 68%),
     radial-gradient(ellipse 46% 42% at 28% 58%, rgba(125, 175, 255, 0.08), transparent 72%),
-    radial-gradient(ellipse 46% 38% at 78% 80%, var(--bg-crimson-aura), transparent 72%),
+    radial-gradient(ellipse 44% 38% at 79% 56%, var(--bg-crimson-aura), transparent 72%),
     linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
   transition: background 0.35s ease;
 }
@@ -80,271 +80,69 @@ body {
   height: 100%;
 }
 
-/* Layer 2: Hero stage — Grand Winter Tree (left) + Shiny Red Card (right) */
+/* Layer 2: Hero stage — Grand Winter Tree (left) + Hanging 3D Lanyard (right) */
 .portfolio-stage {
   position: relative;
   z-index: 3;
   min-height: 100vh;
   width: 100%;
-  max-width: 1540px;
+  max-width: 1580px;
   margin: 0 auto;
   display: flex;
   flex-direction: row;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: clamp(1.25rem, 3.5vw, 4rem);
-  padding: 2.5rem clamp(1.5rem, 5vw, 5.25rem) 0;
+  justify-content: flex-start;
+  padding: 2.5rem clamp(1.25rem, 4vw, 4rem) 0;
   pointer-events: none;
 }
 
-.stuck-card-scene {
-  position: relative;
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 32px;
-  pointer-events: none;
-}
-
-/* Soft snow-trench contact shadow where the card wedges into the drift */
-.stuck-card-shadow {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  width: 350px;
-  height: 44px;
-  transform: translateX(-50%) rotate(-5deg);
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(6, 10, 22, 0.8) 0%,
-    rgba(48, 6, 18, 0.45) 48%,
-    transparent 76%
-  );
-  filter: blur(10px);
-  z-index: 1;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-
-body.snow-no-pile .stuck-card-shadow {
-  opacity: 0.28;
-}
-
-/* Natural tilted posture as if stuck firmly into the snowbank */
-.stuck-card-anchor {
-  position: relative;
-  z-index: 2;
-  transform: translateY(14px) rotate(-6deg);
-  transform-origin: 50% 88%;
+/* Dedicated full-height right-side stage for the hanging 3D Lanyard */
+.lanyard-stage {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(42vw, 560px);
+  height: 100vh;
+  z-index: 8;
   pointer-events: auto;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.stuck-card-anchor:hover {
-  transform: translateY(9px) rotate(-4.5deg);
-}
-
-/* Subtle settled pixel-frost edge resting on the tilted top rim of the card */
-.stuck-card-frost {
-  position: absolute;
-  top: -4px;
-  left: 22px;
-  width: 58%;
-  height: 8px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(240, 248, 255, 0.85) 55%,
-    rgba(255, 255, 255, 0.15) 100%
-  );
-  box-shadow:
-    0 0 10px rgba(255, 255, 255, 0.6),
-    0 2px 6px rgba(15, 23, 42, 0.4);
-  z-index: 4;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-
-body.snow-no-pile .stuck-card-frost {
-  opacity: 0;
-}
-
-/* Shiny anodized crimson metallic overrides for <ReflectiveCard /> */
-.reflective-card.reflective-card--crimson {
-  --rc-base: #7f0b1d;
-  --rc-ink: #fff8f9;
-  --rc-muted: rgba(255, 228, 233, 0.82);
-  --rc-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(110, 8, 26, 0.58) 100%);
-  --rc-tile-edge: rgba(255, 215, 222, 0.32);
-  --rc-tile-highlight: rgba(255, 255, 255, 0.48);
-  --rc-tile-shadow: 0 6px 14px -4px rgba(36, 0, 8, 0.65);
-  --rc-rim: rgba(255, 200, 210, 0.36);
-  --rc-rim-highlight: rgba(255, 240, 244, 0.72);
-  --rc-shadow:
-    0 26px 56px -18px rgba(0, 0, 0, 0.85),
-    0 0 46px -14px rgba(225, 29, 72, 0.55);
-}
-
-.reflective-card--crimson .reflective-card__content {
-  padding-bottom: 42px;
-}
-
-.reflective-card--crimson .reflective-card__name {
-  text-shadow: 0 1px 12px rgba(55, 0, 12, 0.45);
-}
-
-.reflective-card--crimson .reflective-card__badge {
-  padding: 3px 9px 3px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 235, 238, 0.24);
-  backdrop-filter: blur(6px);
-  font-size: 12px;
-}
-
-/* Portrait photo slot inside the shiny red card */
-.card-photo-slot {
-  position: relative;
-  margin: 16px 0 14px;
-  flex: 1 1 auto;
-  min-height: 215px;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 232, 236, 0.28);
-  background:
-    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.14), transparent 68%),
-    linear-gradient(160deg, rgba(64, 4, 15, 0.52) 0%, rgba(128, 12, 32, 0.34) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -18px 28px rgba(32, 2, 9, 0.38),
-    0 8px 20px -10px rgba(24, 0, 6, 0.65);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.card-photo-slot:hover {
-  border-color: rgba(255, 244, 246, 0.56);
-}
-
-.card-photo-img {
-  position: absolute;
-  inset: 0;
+.lanyard-mount {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: none;
 }
 
-.card-photo-slot.has-photo .card-photo-img {
-  display: block;
-}
-
-.card-photo-slot.has-photo .card-photo-empty {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.card-photo-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 1rem;
-  text-align: center;
-  transition: opacity 0.2s ease;
-}
-
-.card-photo-avatar {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  border: 1.5px dashed rgba(255, 232, 236, 0.45);
-  background: rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 240, 243, 0.86);
-}
-
-.card-photo-caption {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: rgba(255, 244, 246, 0.92);
-  letter-spacing: 0.01em;
-}
-
-.card-photo-hint {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 224, 230, 0.7);
-}
-
-.card-photo-actions {
+.lanyard-hint {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 2;
-  display: flex;
-  gap: 6px;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.card-photo-slot.has-photo:hover .card-photo-actions {
-  opacity: 1;
-}
-
-.card-photo-chip {
-  padding: 4px 9px;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  padding: 0.34rem 0.78rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(20, 6, 12, 0.72);
-  backdrop-filter: blur(8px);
-  color: #fff;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
   font-size: 0.68rem;
-  font-family: var(--font-sans);
-  cursor: pointer;
-}
-
-.card-photo-chip:hover {
-  background: rgba(40, 10, 20, 0.9);
-}
-
-/* Gloss sheen overlay across the portrait frame so it blends into the metallic card */
-.card-photo-slot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    130deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(255, 255, 255, 0.02) 38%,
-    transparent 60%,
-    rgba(255, 190, 205, 0.08) 100%
-  );
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
   pointer-events: none;
+  opacity: 0.85;
 }
 
-/* Layer 4: Foreground pixel-dithered snow drift wrapping OVER the bottom of the stuck card */
+/* Layer 4: Foreground pixel-dithered snowbank wrapping across the tree roots & horizon */
 .snow-foreground-canvas {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   width: 100%;
-  height: 112px;
+  height: 104px;
   z-index: 6;
   pointer-events: none;
   image-rendering: pixelated;
@@ -567,21 +365,25 @@ body.snow-no-pile .snow-foreground-canvas {
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    gap: 1.75rem;
-    padding: 4.5rem 1.25rem 0;
+    gap: 1rem;
+    padding: 4.5rem 1rem 0;
   }
 
-  .stuck-card-anchor {
-    transform: translateY(14px) rotate(-4.5deg) scale(0.92);
-    transform-origin: 50% 88%;
+  .lanyard-stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: min(100%, 460px);
+    height: 540px;
+    z-index: 8;
   }
 
-  .stuck-card-anchor:hover {
-    transform: translateY(10px) rotate(-3.5deg) scale(0.92);
+  .lanyard-hint {
+    bottom: 24px;
   }
 
   .snow-foreground-canvas {
-    height: 96px;
+    height: 86px;
   }
 
   .snow-controls {

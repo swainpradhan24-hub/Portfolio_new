@@ -154,6 +154,11 @@
         <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
         <stop offset="100%" stop-color="#cde2ff" stop-opacity="0.58" />
       </linearGradient>
+      <radialGradient id="wt-light-halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fde68a" stop-opacity="0.72" />
+        <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+      </radialGradient>
       <filter id="wt-branch-glow" x="-15%" y="-15%" width="130%" height="130%">
         <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#bae6fd" flood-opacity="0.42" />
       </filter>
@@ -170,6 +175,8 @@
     };
     const canopyLayer = el('g', { class: 'wt-layer wt-layer--canopy' });
     const detailLayer = el('g', { class: 'wt-layer wt-layer--detail' });
+    const lightsLayer = el('g', { class: 'wt-layer wt-layer--lights' });
+    const swingLayer = el('g', { class: 'wt-layer wt-layer--swing' });
 
     const addBranch = (parent, pts, wStart, wEnd, options) => {
       const opts = options || {};
@@ -449,15 +456,302 @@
       snow: 2.0
     });
 
+    /* ------------------------------------------------------------------------
+     * 5. Warm Fairy Lights Draped Along the Sweeping Winter Branches
+     * ---------------------------------------------------------------------- */
+    const LIGHT_PALETTE = ['#fef3c7', '#fde68a', '#fbbf24', '#fed7aa', '#e0f2fe'];
+    let lightIdx = 0;
+
+    const addFairyLight = (x, y, size) => {
+      const color = LIGHT_PALETTE[lightIdx % LIGHT_PALETTE.length];
+      const phase = (lightIdx % 4) + 1;
+      lightIdx++;
+
+      const g = el('g', { class: `wt-fairy-bulb wt-fairy-bulb--p${phase}` });
+      g.appendChild(
+        el('circle', {
+          cx: x.toFixed(1),
+          cy: y.toFixed(1),
+          r: (size * 3.4).toFixed(1),
+          fill: 'url(#wt-light-halo)',
+          class: 'wt-fairy-halo'
+        })
+      );
+      g.appendChild(
+        el('rect', {
+          x: (x - size * 0.5).toFixed(1),
+          y: (y - size * 0.5).toFixed(1),
+          width: size.toFixed(1),
+          height: size.toFixed(1),
+          rx: '0.6',
+          fill: color
+        })
+      );
+      lightsLayer.appendChild(g);
+    };
+
+    // Drape gentle catenary light strings between key branch anchor points
+    const addLightStrand = (a, b, sag, count) => {
+      const midX = (a[0] + b[0]) * 0.5;
+      const midY = (a[1] + b[1]) * 0.5 + sag;
+      lightsLayer.appendChild(
+        el('path', {
+          d: `M ${a[0].toFixed(1)} ${a[1].toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`,
+          fill: 'none',
+          stroke: 'rgba(186, 206, 235, 0.22)',
+          'stroke-width': '1',
+          'stroke-linecap': 'round'
+        })
+      );
+      for (let i = 1; i <= count; i++) {
+        const t = i / (count + 1);
+        const u = 1 - t;
+        const x = u * u * a[0] + 2 * u * t * midX + t * t * b[0];
+        const y = u * u * a[1] + 2 * u * t * midY + t * t * b[1];
+        addFairyLight(x, y + 1.2, i % 3 === 0 ? 2.6 : 2.1);
+      }
+    };
+
+    const ptOn = (pts, t) => {
+      const s = evalCubic(pts[0], pts[1], pts[2], pts[3], t);
+      return [s.x, s.y];
+    };
+
+    // Cozy draped garlands suspended beneath the sweeping limbs
+    addLightStrand(ptOn(qualPts, 0.2), ptOn(qualPts, 0.78), 26, 6);
+    addLightStrand(ptOn(eduPts, 0.16), ptOn(eduPts, 0.76), 24, 6);
+    addLightStrand(ptOn(projPts, 0.12), ptOn(projPts, 0.68), 20, 7);
+    addLightStrand(ptOn(certPts, 0.18), ptOn(certPts, 0.76), 24, 6);
+    addLightStrand(ptOn(eduPts, 0.42), ptOn(projPts, 0.48), 28, 5);
+    addLightStrand(ptOn(qualPts, 0.35), ptOn(certPts, 0.36), 22, 4);
+
+    // Scattered micro-lights nestled directly along the upper crown & branches
+    [
+      [qualPts, [0.35, 0.52, 0.88]],
+      [eduPts, [0.28, 0.52, 0.86]],
+      [projPts, [0.22, 0.56, 0.84]],
+      [certPts, [0.3, 0.66, 0.86]]
+    ].forEach(([pts, ts]) => {
+      ts.forEach(t => {
+        const [x, y] = ptOn(pts, t);
+        addFairyLight(x, y + 3, 2.2);
+      });
+    });
+
+    /* ------------------------------------------------------------------------
+     * 6. Swaying Rope Swing + Pixelated Boy in a Christmas Hat
+     *    Suspended cleanly under the grand mid-right bough (projects branch)
+     * ---------------------------------------------------------------------- */
+    const leftKnot = evalCubic(projPts[0], projPts[1], projPts[2], projPts[3], 0.305);
+    const rightKnot = evalCubic(projPts[0], projPts[1], projPts[2], projPts[3], 0.39);
+    const pivotX = (leftKnot.x + rightKnot.x) * 0.5;
+    const pivotY = (leftKnot.y + rightKnot.y) * 0.5;
+
+    const swingRig = el('g', { class: 'wt-swing-rig' });
+    swingRig.style.transformOrigin = `${pivotX.toFixed(1)}px ${pivotY.toFixed(1)}px`;
+
+    const seatY = 574;
+    const leftSeatX = leftKnot.x - 1;
+    const rightSeatX = rightKnot.x - 2;
+    const plankX = leftSeatX - 11;
+    const plankW = rightSeatX - leftSeatX + 22;
+
+    // Rope knot loops wrapped snugly around the branch wood
+    const addRopeKnot = (kx, ky) => {
+      swingRig.appendChild(
+        el('rect', {
+          x: (kx - 3.5).toFixed(1),
+          y: (ky - 6).toFixed(1),
+          width: '7',
+          height: '12',
+          rx: '2.5',
+          fill: '#8b6848',
+          stroke: '#3f2a18',
+          'stroke-width': '1'
+        })
+      );
+    };
+    addRopeKnot(leftKnot.x, leftKnot.y);
+    addRopeKnot(rightKnot.x, rightKnot.y);
+
+    // Back (left) rope drawn behind the boy
+    swingRig.appendChild(
+      el('line', {
+        x1: leftKnot.x.toFixed(1),
+        y1: (leftKnot.y + 4).toFixed(1),
+        x2: leftSeatX.toFixed(1),
+        y2: (seatY + 3).toFixed(1),
+        stroke: '#9b7b59',
+        'stroke-width': '2.2',
+        'stroke-linecap': 'round'
+      })
+    );
+
+    // Wooden swing seat plank with subtle snow dusting on its ends
+    swingRig.appendChild(
+      el('rect', {
+        x: plankX.toFixed(1),
+        y: String(seatY),
+        width: plankW.toFixed(1),
+        height: '7',
+        rx: '2',
+        fill: '#6e4527',
+        stroke: '#361f10',
+        'stroke-width': '1'
+      })
+    );
+    swingRig.appendChild(
+      el('rect', {
+        x: (plankX + 1.5).toFixed(1),
+        y: String(seatY + 1),
+        width: (plankW - 3).toFixed(1),
+        height: '2',
+        rx: '1',
+        fill: '#8f5e39'
+      })
+    );
+    // Tiny bit of settled snow on the outer left edge of the plank
+    swingRig.appendChild(
+      el('rect', {
+        x: (plankX + 1).toFixed(1),
+        y: String(seatY - 1.5),
+        width: '9',
+        height: '2.2',
+        rx: '1',
+        fill: '#e6f2ff'
+      })
+    );
+
+    // Crisp pixelated boy sitting on the swing wearing a Santa/Christmas hat
+    const BOY_PALETTE = {
+      P: '#ffffff',
+      p: '#dbeafe',
+      R: '#ef4444',
+      r: '#dc2626',
+      d: '#991b1b',
+      W: '#ffffff',
+      w: '#cbd5e1',
+      H: '#1c1926',
+      h: '#312b40',
+      S: '#f5cba7',
+      s: '#dfa982',
+      E: '#0f172a',
+      C: '#fde68a',
+      c: '#f59e0b',
+      J: '#3b6ea5',
+      j: '#1e3a5f',
+      k: '#132640',
+      M: '#dc2626',
+      N: '#2b3d59',
+      n: '#192334',
+      B: '#704024',
+      b: '#472614'
+    };
+
+    const BOY_SPRITE = [
+      '.......rRRR.........',
+      '.....rrRRRRR........',
+      '....rRRRRRRr........',
+      '..PprrRRRRRRr.......',
+      '.PPp.dRRRRRRr.......',
+      '..pp.WWWWWWWW.......',
+      '.....wWWWWWWw.......',
+      '.....HHhSSSS........',
+      '.....HHHSSES........',
+      '.....HHhSSSS........',
+      '......HhSSs.........',
+      '....cCCCCCCC........',
+      '...cC.kJJJj.........',
+      '..cc..kJJJjj........',
+      '......kJJJjjjj......',
+      '.....MkJJJjjj.......',
+      '......kjjjjj........',
+      '......kjjjjj........',
+      '......nNNNNNN.......',
+      '......nNNNNNNN......',
+      '...........nNN......',
+      '..........nNNN......',
+      '..........nNNn......',
+      '..........wWWw......',
+      '..........BBBbb.....',
+      '..........bbbb......'
+    ];
+
+    const pxSize = 3;
+    const boyX = leftSeatX - 13;
+    const boyY = seatY - 19 * pxSize + 1;
+
+    const boyGroup = el('g', {
+      class: 'wt-pixel-boy',
+      'shape-rendering': 'crispEdges'
+    });
+
+    BOY_SPRITE.forEach((row, ry) => {
+      for (let rx = 0; rx < row.length; rx++) {
+        const ch = row[rx];
+        const fill = BOY_PALETTE[ch];
+        if (!fill) continue;
+        boyGroup.appendChild(
+          el('rect', {
+            x: (boyX + rx * pxSize).toFixed(1),
+            y: (boyY + ry * pxSize).toFixed(1),
+            width: String(pxSize),
+            height: String(pxSize),
+            fill
+          })
+        );
+      }
+    });
+    swingRig.appendChild(boyGroup);
+
+    // Front (right) rope drawn cleanly in front of the boy's jacket
+    swingRig.appendChild(
+      el('line', {
+        x1: rightKnot.x.toFixed(1),
+        y1: (rightKnot.y + 4).toFixed(1),
+        x2: rightSeatX.toFixed(1),
+        y2: (seatY + 3).toFixed(1),
+        stroke: '#b5926d',
+        'stroke-width': '2.2',
+        'stroke-linecap': 'round'
+      })
+    );
+
+    // Front mitten pixel drawn OVER the front rope so he's holding it!
+    const frontHand = el('g', { 'shape-rendering': 'crispEdges' });
+    frontHand.appendChild(
+      el('rect', {
+        x: (rightSeatX - 2.5).toFixed(1),
+        y: (boyY + 14 * pxSize).toFixed(1),
+        width: String(pxSize * 1.4),
+        height: String(pxSize * 1.4),
+        fill: '#ef4444'
+      })
+    );
+    frontHand.appendChild(
+      el('rect', {
+        x: (rightSeatX - 2.5).toFixed(1),
+        y: (boyY + 15 * pxSize).toFixed(1),
+        width: String(pxSize * 1.4),
+        height: String(pxSize * 0.6),
+        fill: '#991b1b'
+      })
+    );
+    swingRig.appendChild(frontHand);
+
+    swingLayer.appendChild(swingRig);
+
     // Assemble SVG layers back-to-front
     svg.appendChild(backLayer);
     svg.appendChild(trunkLayer);
     svg.appendChild(canopyLayer);
+    svg.appendChild(swingLayer);
     svg.appendChild(branchGroups.certificates);
     svg.appendChild(branchGroups.projects);
     svg.appendChild(branchGroups.qualifications);
     svg.appendChild(branchGroups.education);
     svg.appendChild(detailLayer);
+    svg.appendChild(lightsLayer);
 
     mount.innerHTML = '';
     mount.appendChild(svg);

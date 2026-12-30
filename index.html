@@ -11,7 +11,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./css/pixel-snow.css" />
-  <link rel="stylesheet" href="./css/reflective-card.css" />
+  <link rel="stylesheet" href="./css/lanyard.css" />
   <link rel="stylesheet" href="./css/winter-tree.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
@@ -21,7 +21,7 @@
     <div id="pixel-snow-layer" class="pixel-snow-layer"></div>
   </div>
 
-  <!-- Main winter scene: Grand Winter Tree (left) + Shiny Red Card (right) -->
+  <!-- Left/Center-Left: Grand Winter Tree with Fairy Lights, Swing & Branch Buttons -->
   <main class="portfolio-stage">
     <section class="winter-tree-scene" aria-label="Winter tree portfolio navigation">
       <div class="winter-tree-shadow" aria-hidden="true"></div>
@@ -71,12 +71,10 @@
       </div>
     </section>
 
-    <section class="stuck-card-scene" aria-label="Swain Pradhan student ID card in snow">
-      <div class="stuck-card-shadow" aria-hidden="true"></div>
-      <div class="stuck-card-anchor">
-        <div class="stuck-card-frost" aria-hidden="true"></div>
-        <div id="reflective-card-mount"></div>
-      </div>
+    <!-- Right Side: Interactive 3D Physics Lanyard Pass for Swain Pradhan -->
+    <section class="lanyard-stage" aria-label="Swain Pradhan interactive 3D lanyard pass">
+      <div id="lanyard-mount" class="lanyard-mount"></div>
+      <div class="lanyard-hint" aria-hidden="true">Drag to swing · Click to flip</div>
     </section>
   </main>
 
@@ -107,15 +105,16 @@
     </div>
   </div>
 
-  <!-- Hidden file input for live previewing Swain's portrait photo on the card -->
+  <!-- Hidden file input for live previewing Swain's portrait photo on the 3D Lanyard card -->
   <input id="card-photo-input" type="file" accept="image/*" hidden />
 
-  <!-- Foreground pixel-dithered snowbank wrapping across the roots of the tree & base of the card -->
+  <!-- Foreground pixel-dithered snowbank wrapping across the tree roots & bottom horizon -->
   <canvas id="snow-foreground-canvas" class="snow-foreground-canvas" aria-hidden="true"></canvas>
 
-  <!-- Collapsible live controls to tune PixelSnow props (top-right corner) -->
-  <aside class="snow-controls" aria-label="PixelSnow background controls">
+  <!-- Top-right quick controls: Upload Photo + Tune Snow -->
+  <aside class="snow-controls" aria-label="Portfolio controls">
     <div class="snow-toggle-row">
+      <button id="upload-photo-btn" class="glass-btn" type="button">Upload Photo</button>
       <button
         id="toggle-panel-btn"
         class="glass-btn"
@@ -227,8 +226,26 @@
     </div>
   </aside>
 
+  <!-- Load Three.js ESM from CDN with fallback so zero-build local & GitHub Pages both work -->
+  <script type="module">
+    const loadThree = async () => {
+      try {
+        return await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
+      } catch (_) {
+        return await import('https://unpkg.com/three@0.170.0/build/three.module.min.js');
+      }
+    };
+    loadThree()
+      .then(THREE => {
+        window.THREE = THREE;
+        window.dispatchEvent(new CustomEvent('three-ready', { detail: THREE }));
+      })
+      .catch(err => console.error('Failed to load Three.js for Lanyard:', err));
+  </script>
+
   <script src="./js/pixel-snow.js"></script>
-  <script src="./js/reflective-card.js"></script>
+  <script src="./js/lanyard.js"></script>
+  <script src="./js/lanyard-art.js"></script>
   <script src="./js/portfolio-data.js"></script>
   <script src="./js/winter-tree.js"></script>
   <script src="./js/main.js"></script>
