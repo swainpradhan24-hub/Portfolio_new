@@ -212,12 +212,11 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 2b. Mount Pixelated Christmas Tree & Wire Ornament Info Modal
+   * 2b. Mount Grand Winter Tree & Wire Branch Buttons + Info Modal
    * ------------------------------------------------------------------------ */
-  const treeMount = document.getElementById('pixel-tree-mount');
-  if (treeMount && window.createPixelTree) {
-    window.portfolioTree = window.createPixelTree(treeMount);
-  }
+  const treeMount = document.getElementById('winter-tree-mount');
+  const winterTree = treeMount && window.createWinterTree ? window.createWinterTree(treeMount) : null;
+  window.portfolioTree = winterTree;
 
   const infoModal = document.getElementById('info-modal');
   const infoDialog = document.getElementById('info-modal-dialog');
@@ -225,7 +224,7 @@
   const infoSubtitle = document.getElementById('info-modal-subtitle');
   const infoBody = document.getElementById('info-modal-body');
   const infoCloseBtn = document.getElementById('info-modal-close');
-  const ornamentBtns = Array.from(document.querySelectorAll('.tree-ornament-btn[data-section]'));
+  const branchBtns = Array.from(document.querySelectorAll('.branch-btn[data-section]'));
   const modalTabs = Array.from(document.querySelectorAll('.info-modal__tab[data-tab]'));
 
   let activeSectionKey = '';
@@ -236,13 +235,15 @@
     if (!section || !infoDialog || !infoBody) return;
 
     activeSectionKey = sectionKey;
-    infoDialog.style.setProperty('--modal-accent', section.accent || '#38bdf8');
+    infoDialog.style.setProperty('--modal-accent', section.accent || '#7dd3fc');
     infoTitle.textContent = section.title;
     infoSubtitle.textContent = section.subtitle || '';
 
-    ornamentBtns.forEach(btn => {
+    branchBtns.forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.section === sectionKey);
     });
+    if (winterTree) winterTree.setHighlightedBranch(sectionKey);
+
     modalTabs.forEach(tab => {
       const isCurrent = tab.dataset.tab === sectionKey;
       tab.classList.toggle('is-active', isCurrent);
@@ -320,14 +321,28 @@
   const closeInfoModal = () => {
     if (!infoModal || infoModal.hidden) return;
     infoModal.hidden = true;
-    const prevBtn = ornamentBtns.find(btn => btn.dataset.section === activeSectionKey);
-    ornamentBtns.forEach(btn => btn.classList.remove('is-active'));
+    const prevBtn = branchBtns.find(btn => btn.dataset.section === activeSectionKey);
+    branchBtns.forEach(btn => btn.classList.remove('is-active'));
+    if (winterTree) winterTree.setHighlightedBranch('');
     activeSectionKey = '';
     if (prevBtn) prevBtn.focus();
   };
 
-  ornamentBtns.forEach(btn => {
-    btn.addEventListener('click', () => openInfoModal(btn.dataset.section));
+  branchBtns.forEach(btn => {
+    const key = btn.dataset.section;
+    btn.addEventListener('click', () => openInfoModal(key));
+    btn.addEventListener('mouseenter', () => {
+      if (winterTree) winterTree.setHighlightedBranch(key);
+    });
+    btn.addEventListener('mouseleave', () => {
+      if (winterTree) winterTree.setHighlightedBranch(activeSectionKey);
+    });
+    btn.addEventListener('focus', () => {
+      if (winterTree) winterTree.setHighlightedBranch(key);
+    });
+    btn.addEventListener('blur', () => {
+      if (winterTree) winterTree.setHighlightedBranch(activeSectionKey);
+    });
   });
 
   modalTabs.forEach(tab => {
@@ -345,12 +360,12 @@
   });
 
   /* --------------------------------------------------------------------------
-   * 3. Foreground Pixel-Dithered Snow Drift (wraps over tree base & card base)
+   * 3. Foreground Pixel-Dithered Snow Drift (wraps over tree roots & card base)
    * ------------------------------------------------------------------------ */
   const fgCanvas = document.getElementById('snow-foreground-canvas');
   const fgCtx = fgCanvas ? fgCanvas.getContext('2d') : null;
   const cardAnchor = document.querySelector('.stuck-card-anchor');
-  const treeStage = document.querySelector('.pixel-tree-stage');
+  const treeStage = document.querySelector('.winter-tree-stage');
   const BAYER_4X4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
   const getSceneMetrics = () => {
@@ -367,13 +382,14 @@
           }
         : { centerX: cssW * 0.78, halfWidth: 165, normX: 0.78 };
 
+    // Trunk base sits at x = 304 / 760 (~40%) inside the winter tree stage
     const tree =
       treeRect && treeRect.width > 0
         ? {
-            centerX: treeRect.left + treeRect.width * 0.5,
-            halfWidth: treeRect.width * 0.36
+            centerX: treeRect.left + treeRect.width * 0.4,
+            halfWidth: treeRect.width * 0.24
           }
-        : { centerX: cssW * 0.24, halfWidth: 145 };
+        : { centerX: cssW * 0.24, halfWidth: 165 };
 
     return { card, tree };
   };
