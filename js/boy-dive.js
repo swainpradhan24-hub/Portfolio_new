@@ -1,14 +1,16 @@
 /**
  * Boy Jump-Off-Swing & Snow-Dive Camera-Follow Animator
  * Orchestrates:
- *   1. Seamless handoff from the SVG boy on the tree swing to a crisp pixel-art canvas sprite
- *   2. Parabolic jump arc off the swing + empty-swing recoil
+ *   1. Seamless handoff from the SVG boy on the tree swing (or previous section box)
+ *   2. Parabolic jump arc + empty-swing recoil
  *   3. Snowbank impact with crisp pixel snow splash particles
- *   4. Smooth camera-follow scroll down through the snow to the target portfolio section
- *   5. Arrival snow-poof & happy standing landing next to the target section header
+ *   4. Smooth camera-follow scroll down through the snow to the target section
+ *   5. Pop-out landing directly into the section's landing pad where he stays & waves!
  */
 (function (global) {
   'use strict';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const PALETTE = {
     P: '#ffffff',
@@ -35,7 +37,7 @@
     b: '#472614'
   };
 
-  // Pose 1: Joyful mid-air leap off the swing (arms wide, Santa hat streaming back)
+  // Pose 1: Joyful mid-air leap off the swing
   const POSE_LEAP = [
     '....rrRRRR..........',
     '..PprRRRRRR.........',
@@ -58,7 +60,7 @@
     '...bbb.....bbb......'
   ];
 
-  // Pose 2: Head-first snow dive (streamlined downward, scarf & Santa hat fluttering up!)
+  // Pose 2: Head-first snow dive
   const POSE_DIVE = [
     '.......bbb..........',
     '......BBB.bb........',
@@ -80,8 +82,8 @@
     '.......M..M.........'
   ];
 
-  // Pose 3: Happy upright landing pose next to the section header (waving!)
-  const POSE_LAND = [
+  // Pose 3A: Standing & waving (hand raised outer)
+  const POSE_WAVE_A = [
     '.......rRRR.........',
     '.....rrRRRRR........',
     '....rRRRRRRr........',
@@ -91,9 +93,35 @@
     '.....wWWWWWWw.......',
     '.....HHhSSSS........',
     '.....HHHSSES........',
+    '.....HHhSSSS...MM...',
+    '......HhSSs...jMM...',
+    '....cCCCCCCC.jj.....',
+    '...cC.kJJJjjjj......',
+    '..cc..kJJJjj........',
+    '.....MkJJJjj........',
+    '......kjjjjj........',
+    '......nNNNNn........',
+    '......nNNnNN........',
+    '......nNNnNN........',
+    '......wWWwWW........',
+    '......BBbBBb........',
+    '......bbbbbb........'
+  ];
+
+  // Pose 3B: Standing & waving (hand tilted closer — friendly back-and-forth wave!)
+  const POSE_WAVE_B = [
+    '.......rRRR.........',
+    '.....rrRRRRR........',
+    '....rRRRRRRr........',
+    '..PprrRRRRRRr.......',
+    '.PPp.dRRRRRRr.......',
+    '..pp.WWWWWWWW.......',
+    '.....wWWWWWWw.......',
     '.....HHhSSSS........',
-    '......HhSSs....M....',
-    '....cCCCCCCC..jM....',
+    '.....HHHSSES..MM....',
+    '.....HHhSSSS..MM....',
+    '......HhSSs...jj....',
+    '....cCCCCCCC..j.....',
     '...cC.kJJJjjjj......',
     '..cc..kJJJjj........',
     '.....MkJJJjj........',
@@ -116,6 +144,39 @@
     return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
   };
 
+  // Build crisp animated SVG waving boy to stand inside a section's .section-landing-pad
+  function createWavingBoyElement() {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 20 22');
+    svg.setAttribute('class', 'waving-boy-svg');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Pixelated boy wearing a Christmas hat waving cheerfully');
+
+    const buildFrameGroup = (sprite, className) => {
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('class', className);
+      sprite.forEach((line, y) => {
+        for (let x = 0; x < line.length; x++) {
+          const fill = PALETTE[line[x]];
+          if (!fill) continue;
+          const rect = document.createElementNS(SVG_NS, 'rect');
+          rect.setAttribute('x', String(x));
+          rect.setAttribute('y', String(y));
+          rect.setAttribute('width', '1');
+          rect.setAttribute('height', '1');
+          rect.setAttribute('fill', fill);
+          g.appendChild(rect);
+        }
+      });
+      return g;
+    };
+
+    svg.appendChild(buildFrameGroup(POSE_WAVE_A, 'waving-boy-frame waving-boy-frame--a'));
+    svg.appendChild(buildFrameGroup(POSE_WAVE_B, 'waving-boy-frame waving-boy-frame--b'));
+    return svg;
+  }
+
   function createBoyDiver(canvas, winterTree) {
     if (!canvas) return null;
     const ctx = canvas.getContext('2d');
@@ -124,6 +185,7 @@
     let raf = 0;
     let activeRun = null;
     let particles = [];
+    let dockedPadEl = null;
     let dpr = 1;
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -138,6 +200,22 @@
     window.addEventListener('resize', resize, { passive: true });
     resize();
 
+    const clearDockedBoy = () => {
+      if (dockedPadEl) {
+        dockedPadEl.innerHTML = '';
+        dockedPadEl.classList.remove('has-boy');
+        dockedPadEl = null;
+      }
+    };
+
+    const dockBoyInPad = padEl => {
+      clearDockedBoy();
+      if (!padEl) return;
+      padEl.appendChild(createWavingBoyElement());
+      padEl.classList.add('has-boy');
+      dockedPadEl = padEl;
+    };
+
     const drawSprite = (sprite, screenX, screenY, pxSize, rotationRad, scaleX, scaleY, alpha) => {
       const rows = sprite.length;
       const cols = sprite[0].length;
@@ -151,7 +229,6 @@
       ctx.scale(scaleX, scaleY);
       ctx.imageSmoothingEnabled = false;
 
-      // Subtle crisp dark drop shadow so the boy pops against both dark sky and bright snow
       ctx.shadowColor = 'rgba(4, 8, 18, 0.55)';
       ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 4;
@@ -170,7 +247,6 @@
       ctx.restore();
     };
 
-    // Spawn crisp pixel snow splash particles in DOCUMENT (world) coordinates
     const spawnSnowBurst = (worldX, worldY, count, speedMul, tint) => {
       const colors = tint
         ? ['#ffffff', '#e0f2fe', '#dbeafe', tint]
@@ -221,8 +297,9 @@
       activeRun = null;
       particles = [];
       clearCanvas();
-      if (restoreBoyToSwing && winterTree && winterTree.setBoyOnSwing) {
-        winterTree.setBoyOnSwing(true);
+      if (restoreBoyToSwing) {
+        clearDockedBoy();
+        if (winterTree && winterTree.setBoyOnSwing) winterTree.setBoyOnSwing(true);
       }
     };
 
@@ -232,24 +309,29 @@
       const accent = opts.accent || '#7dd3fc';
       const onArrive = opts.onArrive;
 
+      const landingPad = targetEl.querySelector('.section-landing-pad');
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const targetRect = targetEl.getBoundingClientRect();
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - height);
       const targetTopDoc = clamp(window.scrollY + targetRect.top - 84, 0, maxScroll);
 
       if (reduced) {
+        if (winterTree && winterTree.setBoyOnSwing) winterTree.setBoyOnSwing(false);
         window.scrollTo({ top: targetTopDoc, behavior: 'auto' });
+        dockBoyInPad(landingPad);
         if (typeof onArrive === 'function') onArrive();
         return;
       }
 
-      // Cancel any running dive cleanly
+      // Check if the boy is currently standing in another section box before clearing it
+      const prevPad = dockedPadEl;
+      const prevPadRect = prevPad ? prevPad.getBoundingClientRect() : null;
       stop(false);
+      clearDockedBoy();
 
       const startScrollY = window.scrollY;
       const boyRect = winterTree && winterTree.getBoyScreenRect ? winterTree.getBoyScreenRect() : null;
 
-      // Determine launch origin in document coordinates
       const launchFromTree = boyRect && boyRect.width > 0 && startScrollY < window.innerHeight * 0.6;
       let startWorldX = width * 0.36;
       let startWorldY = startScrollY + height * 0.65;
@@ -261,28 +343,33 @@
         pxSize = clamp(boyRect.width / 16, 2.4, 3.6);
         if (winterTree.setBoyOnSwing) winterTree.setBoyOnSwing(false);
         if (winterTree.triggerSwingRecoil) winterTree.triggerSwingRecoil();
+      } else if (prevPadRect && prevPadRect.width > 0) {
+        // Hop directly out of the section box where he was waving!
+        startWorldX = prevPadRect.left + prevPadRect.width * 0.5;
+        startWorldY = startScrollY + prevPadRect.top + prevPadRect.height * 0.5;
+        pxSize = clamp((prevPadRect.height * 0.88) / 22, 2.2, 3.2);
       } else {
-        // Already scrolled down: hop playfully from near current viewport center-left
         startWorldX = width * 0.22;
         startWorldY = startScrollY + height * 0.24;
       }
 
-      // Snowbank impact coordinates (at the bottom of the hero scene)
       const heroEl = document.getElementById('hero-scene');
       const heroHeight = heroEl ? heroEl.offsetHeight : height;
-      const impactWorldX = clamp(startWorldX + (launchFromTree ? 95 : 40), 70, width - 90);
-      const impactWorldY = heroHeight - 44;
+      const impactWorldX = launchFromTree
+        ? clamp(startWorldX + 95, 70, width - 90)
+        : clamp(startWorldX - 40, 70, width - 90);
+      const impactWorldY = launchFromTree ? heroHeight - 44 : startWorldY + 46;
 
-      // Landing spot right beside the target section's header badge
-      const landingAnchor = targetEl.querySelector('.section-landing-pad') || targetEl;
-      const landRect = landingAnchor.getBoundingClientRect();
+      const landAnchor = landingPad || targetEl;
+      const landRect = landAnchor.getBoundingClientRect();
       const landWorldX = clamp(landRect.left + landRect.width * 0.5, 64, width - 64);
-      const landWorldY = startScrollY + landRect.top + landRect.height * 0.5;
+      const landWorldY = startScrollY + landRect.top + landRect.height * 0.5 - 2;
+      const landPxSize = clamp((landRect.height * 0.88) / 22, 2.2, 3.2);
 
       const travelDist = Math.abs(targetTopDoc - startScrollY);
-      const leapMs = launchFromTree ? 460 : 220;
-      const diveMs = clamp(680 + travelDist * 0.32, 720, 1280);
-      const landHoldMs = 2100;
+      const leapMs = launchFromTree ? 460 : 240;
+      const diveMs = clamp(650 + travelDist * 0.3, 680, 1250);
+      const popSettleMs = 340;
 
       activeRun = {
         startTime: performance.now(),
@@ -297,12 +384,15 @@
         landWorldX,
         landWorldY,
         pxSize,
+        landPxSize,
         accent,
         leapMs,
         diveMs,
-        landHoldMs,
+        popSettleMs,
+        landingPad,
         splashed: false,
         arrived: false,
+        docked: false,
         trailTimer: 0,
         onArrive
       };
@@ -324,45 +414,49 @@
         let rotation = 0;
         let scaleX = 1;
         let scaleY = 1;
-        let alpha = 1;
+        let drawPx = run.pxSize;
+        let showCanvasBoy = true;
 
         const totalTravelEnd = run.leapMs + run.diveMs;
 
         if (elapsed < run.leapMs) {
-          // PHASE 1: Leap off the swing in a graceful parabolic arc into the snowbank
+          // PHASE 1: Leap off the swing (or previous box) in a parabolic arc
           const p = elapsed / run.leapMs;
-          const arcHeight = run.launchFromTree ? 112 : 68;
+          const arcHeight = run.launchFromTree ? 112 : 64;
           boyWorldX = lerp(run.startWorldX, run.impactWorldX, easeOutQuad(p));
           const linearY = lerp(run.startWorldY, run.impactWorldY, p);
           boyWorldY = linearY - Math.sin(p * Math.PI) * arcHeight;
           rotation = lerp(-0.18, 0.85, p);
           pose = p < 0.65 ? POSE_LEAP : POSE_DIVE;
 
-          // Subtle anticipation scroll start right as he plunges into the snow
-          if (p > 0.72) {
+          if (run.launchFromTree && p > 0.72) {
             const pre = (p - 0.72) / 0.28;
-            window.scrollTo(0, lerp(run.startScrollY, run.startScrollY + Math.min(48, (run.targetScrollY - run.startScrollY) * 0.08), pre * pre));
+            window.scrollTo(
+              0,
+              lerp(run.startScrollY, run.startScrollY + Math.min(48, (run.targetScrollY - run.startScrollY) * 0.08), pre * pre)
+            );
           }
         } else if (elapsed < totalTravelEnd) {
-          // PHASE 2: Impact splash + camera-follow dive down through the snow to target section
+          // PHASE 2: Snow splash + smooth camera-follow dive to the target section
           if (!run.splashed) {
             run.splashed = true;
-            spawnSnowBurst(run.impactWorldX, run.impactWorldY, 38, 1.0, run.accent);
+            spawnSnowBurst(run.impactWorldX, run.impactWorldY, run.launchFromTree ? 38 : 18, 1.0, run.accent);
           }
 
           const p = (elapsed - run.leapMs) / run.diveMs;
           const easedScroll = easeInOutCubic(p);
-          const scrollStart = run.startScrollY + Math.min(48, (run.targetScrollY - run.startScrollY) * 0.08);
+          const scrollStart = run.launchFromTree
+            ? run.startScrollY + Math.min(48, (run.targetScrollY - run.startScrollY) * 0.08)
+            : run.startScrollY;
           const currentScroll = lerp(scrollStart, run.targetScrollY, easedScroll);
           window.scrollTo(0, currentScroll);
 
-          // Follow the boy cleanly down in world-space so he stays visibly tracked in the viewport!
           const diveEased = easeInOutCubic(p);
-          const weave = Math.sin(p * Math.PI * 1.5) * 38;
+          const weave = Math.sin(p * Math.PI * 1.5) * 34;
           boyWorldX = lerp(run.impactWorldX, run.landWorldX, diveEased) + weave * Math.sin(p * Math.PI);
-          boyWorldY = lerp(run.impactWorldY + 18, run.landWorldY - 12, diveEased);
+          boyWorldY = lerp(run.impactWorldY + 14, run.landWorldY - 12, diveEased);
+          drawPx = lerp(run.pxSize, run.landPxSize, diveEased);
 
-          // Keep the boy smoothly inside the visible vertical band during very long dives
           const minVisY = currentScroll + height * 0.22;
           const maxVisY = currentScroll + height * 0.76;
           if (p > 0.12 && p < 0.88) {
@@ -378,7 +472,7 @@
             spawnTrailPuff(boyWorldX, boyWorldY - 16, run.accent);
           }
         } else {
-          // PHASE 3: Pop out of the snow with a burst & stand cheerfully beside the target section
+          // PHASE 3: Pop out into the landing pad, then seamlessly hand off to the docked waving boy!
           if (!run.arrived) {
             run.arrived = true;
             window.scrollTo(0, run.targetScrollY);
@@ -387,24 +481,26 @@
           }
 
           const landElapsed = elapsed - totalTravelEnd;
-          const popP = clamp(landElapsed / 340, 0, 1);
-          const bounce = easeOutBack(popP);
-
-          boyWorldX = run.landWorldX;
-          boyWorldY = run.landWorldY - Math.sin(clamp(landElapsed / 280, 0, 1) * Math.PI) * 18;
-          pose = POSE_LAND;
-          rotation = 0;
-          scaleX = 1 + (1 - bounce) * 0.15;
-          scaleY = bounce;
-
-          // Gentle fade-out at the end of the landing celebration so reading stays spotless
-          const fadeStart = run.landHoldMs - 450;
-          if (landElapsed > fadeStart) {
-            alpha = 1 - clamp((landElapsed - fadeStart) / 450, 0, 1);
+          if (landElapsed < run.popSettleMs) {
+            const popP = clamp(landElapsed / run.popSettleMs, 0, 1);
+            const bounce = easeOutBack(popP);
+            boyWorldX = run.landWorldX;
+            boyWorldY = run.landWorldY - Math.sin(popP * Math.PI) * 16;
+            pose = POSE_WAVE_A;
+            drawPx = run.landPxSize;
+            scaleX = 1 + (1 - bounce) * 0.14;
+            scaleY = bounce;
+          } else {
+            // Handoff complete: mount persistent waving boy directly inside the section's landing pad!
+            if (!run.docked) {
+              run.docked = true;
+              dockBoyInPad(run.landingPad);
+            }
+            showCanvasBoy = false;
           }
         }
 
-        // Update & draw all snow splash / frost trail particles in viewport coordinates
+        // Update & draw pixel snow particles
         const liveScrollY = window.scrollY;
         const aliveParticles = [];
         for (let i = 0; i < particles.length; i++) {
@@ -430,14 +526,11 @@
         }
         particles = aliveParticles;
 
-        // Draw boy sprite in viewport coordinates
-        const boyScreenX = boyWorldX;
-        const boyScreenY = boyWorldY - liveScrollY;
-        if (alpha > 0.01) {
-          drawSprite(pose, boyScreenX, boyScreenY, run.pxSize, rotation, scaleX, scaleY, alpha);
+        if (showCanvasBoy) {
+          drawSprite(pose, boyWorldX, boyWorldY - liveScrollY, drawPx, rotation, scaleX, scaleY, 1);
         }
 
-        if (elapsed < totalTravelEnd + run.landHoldMs || particles.length > 0) {
+        if (!run.docked || particles.length > 0) {
           raf = requestAnimationFrame(frame);
         } else {
           activeRun = null;
@@ -451,6 +544,7 @@
     return {
       diveToSection,
       stop,
+      clearDockedBoy,
       isActive() {
         return Boolean(activeRun);
       }

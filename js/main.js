@@ -346,8 +346,9 @@
       }
 
       // When user returns to the top tree view (and no dive is running), place the boy back on his swing
-      if (y < 60 && (!boyDiver || !boyDiver.isActive()) && winterTree && winterTree.setBoyOnSwing) {
-        winterTree.setBoyOnSwing(true);
+      if (y < 60 && (!boyDiver || !boyDiver.isActive())) {
+        if (boyDiver && boyDiver.clearDockedBoy) boyDiver.clearDockedBoy();
+        if (winterTree && winterTree.setBoyOnSwing) winterTree.setBoyOnSwing(true);
       }
 
       // Scroll-spy active section highlight

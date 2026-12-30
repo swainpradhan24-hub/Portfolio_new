@@ -201,15 +201,106 @@ body.theme-light .portfolio-section {
   color: var(--text-secondary);
 }
 
-/* Landing zone beside the section header where the boy pops out of the snow */
+/* Landing zone beside the section header where the boy pops out and waves while you read */
 .section-landing-pad {
-  width: 72px;
-  height: 72px;
+  position: relative;
+  width: 76px;
+  height: 76px;
   flex: none;
   border-radius: 16px;
-  border: 1px dashed rgba(255, 255, 255, 0.08);
-  background: radial-gradient(circle at 50% 85%, rgba(224, 242, 254, 0.12), transparent 70%);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  background: radial-gradient(circle at 50% 88%, rgba(224, 242, 254, 0.14), transparent 72%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  overflow: visible;
   pointer-events: none;
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Soft snow cushion at the bottom of the little box */
+.section-landing-pad::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(248, 252, 255, 0.85), rgba(191, 219, 254, 0.45));
+  opacity: 0.45;
+  transition: opacity 0.3s ease;
+}
+
+.section-landing-pad.has-boy {
+  border-style: solid;
+  border-color: rgba(226, 240, 255, 0.24);
+  background: radial-gradient(circle at 50% 82%, rgba(224, 242, 254, 0.2), rgba(12, 20, 38, 0.35) 75%);
+  box-shadow: 0 0 24px -10px var(--section-accent);
+}
+
+.section-landing-pad.has-boy::after {
+  opacity: 0.92;
+}
+
+.waving-boy-svg {
+  position: relative;
+  z-index: 2;
+  width: 60px;
+  height: 66px;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+  transform-origin: 50% 100%;
+  animation: boyHappyBob 1.5s ease-in-out infinite;
+}
+
+.waving-boy-frame--a {
+  animation: boyWaveFrameA 0.72s steps(1, end) infinite;
+}
+
+.waving-boy-frame--b {
+  animation: boyWaveFrameB 0.72s steps(1, end) infinite;
+}
+
+@keyframes boyWaveFrameA {
+  0%, 49.9% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes boyWaveFrameB {
+  0%, 49.9% {
+    opacity: 0;
+  }
+  50%, 100% {
+    opacity: 1;
+  }
+}
+
+@keyframes boyHappyBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waving-boy-svg,
+  .waving-boy-frame--a,
+  .waving-boy-frame--b {
+    animation: none;
+  }
+
+  .waving-boy-frame--b {
+    opacity: 0;
+  }
 }
 
 .section-grid {
@@ -344,7 +435,12 @@ body.theme-light .section-card__tag {
   }
 
   .section-landing-pad {
-    width: 52px;
-    height: 52px;
+    width: 58px;
+    height: 58px;
+  }
+
+  .waving-boy-svg {
+    width: 46px;
+    height: 50px;
   }
 }
