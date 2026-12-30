@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio — PixelSnow Background</title>
+  <title>Swain Pradhan — CSE Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -11,6 +11,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./css/pixel-snow.css" />
+  <link rel="stylesheet" href="./css/reflective-card.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -19,20 +20,22 @@
     <div id="pixel-snow-layer" class="pixel-snow-layer"></div>
   </div>
 
-  <!-- Portfolio content shell (ready for hero, projects, about & contact sections) -->
-  <main class="portfolio-shell">
-    <section id="stage-placeholder" class="stage-placeholder">
-      <div class="stage-pill">
-        <span class="stage-pill-dot"></span>
-        <span>Background Live · Move Cursor to Stir</span>
+  <!-- Main stage: shiny red metallic ReflectiveCard stuck in the accumulated snow -->
+  <main class="portfolio-stage">
+    <section class="stuck-card-scene" aria-label="Swain Pradhan student ID card in snow">
+      <div class="stuck-card-shadow" aria-hidden="true"></div>
+      <div class="stuck-card-anchor">
+        <div class="stuck-card-frost" aria-hidden="true"></div>
+        <div id="reflective-card-mount"></div>
       </div>
-      <h1 class="stage-title">Your Portfolio</h1>
-      <p class="stage-subtitle">
-        Powered by the interactive WebGL2 PixelSnow canvas. Ready for your hero,
-        projects, and story whenever you want to add them.
-      </p>
     </section>
   </main>
+
+  <!-- Hidden file input for live previewing Swain's portrait photo on the card -->
+  <input id="card-photo-input" type="file" accept="image/*" hidden />
+
+  <!-- Foreground pixel-dithered snowbank wrapping across the base of the embedded card -->
+  <canvas id="snow-foreground-canvas" class="snow-foreground-canvas" aria-hidden="true"></canvas>
 
   <!-- Collapsible live controls to tune PixelSnow props -->
   <aside class="snow-controls" aria-label="PixelSnow background controls">
@@ -117,7 +120,7 @@
           <span>Mouse Stir</span>
         </label>
         <label class="toggle-chip">
-          <input id="snow-accumulate" type="checkbox" />
+          <input id="snow-accumulate" type="checkbox" checked />
           <span>Accumulate</span>
         </label>
         <label class="toggle-chip">
@@ -136,7 +139,6 @@
     </div>
 
     <div class="snow-toggle-row">
-      <button id="toggle-stage-btn" class="glass-btn" type="button">Clean View</button>
       <button
         id="toggle-panel-btn"
         class="glass-btn"
@@ -150,6 +152,7 @@
   </aside>
 
   <script src="./js/pixel-snow.js"></script>
+  <script src="./js/reflective-card.js"></script>
   <script src="./js/main.js"></script>
 </body>
 </html>

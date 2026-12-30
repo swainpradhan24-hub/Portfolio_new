@@ -591,11 +591,16 @@ void main() {
 
     const settlePile = (s, dt) => {
       if (!pile.length) return;
-      const cap = Math.max(4, view.gridHeight * 0.08);
+      const cap = Math.max(6, view.gridHeight * 0.12);
       if (s.accumulate && s.speed > 0) {
         const grow = (0.25 + s.density * 0.9) * dt * Math.min(1, s.speed);
         for (let i = 0; i < pile.length; i++) {
-          const dune = 0.55 + 0.45 * Math.sin(i * 0.045 + Math.sin(i * 0.013) * 2.1) * Math.sin(i * 0.021 + 1.3);
+          const u = i / Math.max(1, pile.length - 1);
+          const centerBank = Math.exp(-Math.pow((u - 0.5) / 0.22, 2)) * 0.32;
+          const dune = Math.min(
+            1,
+            0.52 + 0.32 * Math.sin(i * 0.045 + Math.sin(i * 0.013) * 2.1) * Math.sin(i * 0.021 + 1.3) + centerBank
+          );
           if (pile[i] < cap * dune) pile[i] += grow * (0.6 + 0.8 * dune);
         }
       }
@@ -767,6 +772,20 @@ void main() {
       if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
+    const seedPile = s => {
+      if (!pile.length || !s.accumulate || s.speed <= 0) return;
+      const cap = Math.max(6, view.gridHeight * 0.12);
+      for (let i = 0; i < pile.length; i++) {
+        const u = i / Math.max(1, pile.length - 1);
+        const centerBank = Math.exp(-Math.pow((u - 0.5) / 0.22, 2)) * 0.34;
+        const dune = Math.min(
+          1,
+          0.5 + 0.3 * Math.sin(i * 0.045 + Math.sin(i * 0.013) * 2.1) * Math.sin(i * 0.021 + 1.3) + centerBank
+        );
+        pile[i] = cap * dune * 0.78;
+      }
+    };
+
     const resize = () => {
       const s = currentSettings;
       const width = Math.max(1, container.clientWidth);
@@ -780,7 +799,10 @@ void main() {
       canvas.height = Math.max(1, Math.round(height * ratio));
       view.gridWidth = Math.max(1, Math.ceil(width / view.pixel));
       view.gridHeight = Math.max(1, Math.ceil(height / view.pixel));
-      if (pile.length !== view.gridWidth) pile = new Float32Array(view.gridWidth);
+      if (pile.length !== view.gridWidth) {
+        pile = new Float32Array(view.gridWidth);
+        seedPile(s);
+      }
       populate(s);
       render();
       wake();

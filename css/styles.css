@@ -1,19 +1,20 @@
-/* Portfolio Foundation & Atmospheric Backdrop */
+/* Portfolio Foundation, Atmospheric Backdrop & Stuck-in-Snow Card Scene */
 
 :root {
   --bg-top: #050811;
   --bg-mid: #0a1020;
   --bg-bottom: #04060c;
-  --bg-glow: rgba(120, 162, 255, 0.12);
+  --bg-glow: rgba(120, 162, 255, 0.13);
+  --bg-crimson-aura: rgba(220, 38, 68, 0.14);
 
   --text-primary: #f4f7ff;
-  --text-secondary: rgba(214, 224, 245, 0.68);
-  --text-muted: rgba(186, 200, 228, 0.45);
+  --text-secondary: rgba(214, 224, 245, 0.7);
+  --text-muted: rgba(186, 200, 228, 0.48);
 
   --surface-glass: rgba(11, 16, 30, 0.64);
-  --surface-glass-strong: rgba(13, 19, 36, 0.84);
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-hover: rgba(255, 255, 255, 0.22);
+  --surface-glass-strong: rgba(13, 19, 36, 0.86);
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-hover: rgba(255, 255, 255, 0.24);
   --accent: #dbeafe;
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -24,14 +25,15 @@ body.theme-light {
   --bg-top: #edf2fa;
   --bg-mid: #e2eaf6;
   --bg-bottom: #f6f9fe;
-  --bg-glow: rgba(100, 140, 210, 0.12);
+  --bg-glow: rgba(100, 140, 210, 0.14);
+  --bg-crimson-aura: rgba(220, 38, 68, 0.08);
 
   --text-primary: #0f172a;
-  --text-secondary: rgba(15, 23, 42, 0.7);
-  --text-muted: rgba(15, 23, 42, 0.48);
+  --text-secondary: rgba(15, 23, 42, 0.72);
+  --text-muted: rgba(15, 23, 42, 0.5);
 
-  --surface-glass: rgba(255, 255, 255, 0.72);
-  --surface-glass-strong: rgba(255, 255, 255, 0.88);
+  --surface-glass: rgba(255, 255, 255, 0.74);
+  --surface-glass-strong: rgba(255, 255, 255, 0.9);
   --border-subtle: rgba(15, 23, 42, 0.12);
   --border-hover: rgba(15, 23, 42, 0.26);
   --accent: #1d4ed8;
@@ -57,14 +59,15 @@ body {
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
-/* Fixed atmospheric gradient + PixelSnow WebGL2 canvas layer */
+/* Layer 0–1: Fixed atmospheric gradient + PixelSnow WebGL2 canvas */
 .site-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 55% at 50% 0%, var(--bg-glow), transparent 68%),
+    radial-gradient(ellipse 75% 50% at 50% 0%, var(--bg-glow), transparent 68%),
+    radial-gradient(ellipse 46% 36% at 50% 82%, var(--bg-crimson-aura), transparent 72%),
     linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
   transition: background 0.35s ease;
 }
@@ -76,72 +79,275 @@ body {
   height: 100%;
 }
 
-/* Main portfolio content layer above background */
-.portfolio-shell {
+/* Layer 2: Hero stage with the shiny red card planted in the snowdrift */
+.portfolio-stage {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 2rem 1.25rem 0;
+  pointer-events: none;
+}
+
+.stuck-card-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 32px;
+  pointer-events: none;
+}
+
+/* Soft snow-trench contact shadow where the card wedges into the drift */
+.stuck-card-shadow {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 350px;
+  height: 44px;
+  transform: translateX(-50%) rotate(-5deg);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 10, 22, 0.8) 0%,
+    rgba(48, 6, 18, 0.45) 48%,
+    transparent 76%
+  );
+  filter: blur(10px);
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+body.snow-no-pile .stuck-card-shadow {
+  opacity: 0.28;
+}
+
+/* Natural tilted posture as if stuck firmly into the snowbank */
+.stuck-card-anchor {
+  position: relative;
+  z-index: 2;
+  transform: translateY(14px) rotate(-6deg);
+  transform-origin: 50% 88%;
+  pointer-events: auto;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stuck-card-anchor:hover {
+  transform: translateY(9px) rotate(-4.5deg);
+}
+
+/* Subtle settled pixel-frost edge resting on the tilted top rim of the card */
+.stuck-card-frost {
+  position: absolute;
+  top: -4px;
+  left: 22px;
+  width: 58%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(240, 248, 255, 0.85) 55%,
+    rgba(255, 255, 255, 0.15) 100%
+  );
+  box-shadow:
+    0 0 10px rgba(255, 255, 255, 0.6),
+    0 2px 6px rgba(15, 23, 42, 0.4);
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+body.snow-no-pile .stuck-card-frost {
+  opacity: 0;
+}
+
+/* Shiny anodized crimson metallic overrides for <ReflectiveCard /> */
+.reflective-card.reflective-card--crimson {
+  --rc-base: #7f0b1d;
+  --rc-ink: #fff8f9;
+  --rc-muted: rgba(255, 228, 233, 0.82);
+  --rc-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(110, 8, 26, 0.58) 100%);
+  --rc-tile-edge: rgba(255, 215, 222, 0.32);
+  --rc-tile-highlight: rgba(255, 255, 255, 0.48);
+  --rc-tile-shadow: 0 6px 14px -4px rgba(36, 0, 8, 0.65);
+  --rc-rim: rgba(255, 200, 210, 0.36);
+  --rc-rim-highlight: rgba(255, 240, 244, 0.72);
+  --rc-shadow:
+    0 26px 56px -18px rgba(0, 0, 0, 0.85),
+    0 0 46px -14px rgba(225, 29, 72, 0.55);
+}
+
+.reflective-card--crimson .reflective-card__content {
+  padding-bottom: 42px;
+}
+
+.reflective-card--crimson .reflective-card__name {
+  text-shadow: 0 1px 12px rgba(55, 0, 12, 0.45);
+}
+
+.reflective-card--crimson .reflective-card__badge {
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 235, 238, 0.24);
+  backdrop-filter: blur(6px);
+  font-size: 12px;
+}
+
+/* Portrait photo slot inside the shiny red card */
+.card-photo-slot {
+  position: relative;
+  margin: 16px 0 14px;
+  flex: 1 1 auto;
+  min-height: 215px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 232, 236, 0.28);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.14), transparent 68%),
+    linear-gradient(160deg, rgba(64, 4, 15, 0.52) 0%, rgba(128, 12, 32, 0.34) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -18px 28px rgba(32, 2, 9, 0.38),
+    0 8px 20px -10px rgba(24, 0, 6, 0.65);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
-  pointer-events: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.stage-placeholder {
-  text-align: center;
-  max-width: 36rem;
-  pointer-events: auto;
-  user-select: none;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+.card-photo-slot:hover {
+  border-color: rgba(255, 244, 246, 0.56);
 }
 
-.stage-placeholder.is-hidden {
+.card-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: none;
+}
+
+.card-photo-slot.has-photo .card-photo-img {
+  display: block;
+}
+
+.card-photo-slot.has-photo .card-photo-empty {
   opacity: 0;
   pointer-events: none;
-  transform: translateY(8px);
 }
 
-.stage-pill {
-  display: inline-flex;
+.card-photo-empty {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.85rem;
-  margin-bottom: 1.4rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1rem;
+  text-align: center;
+  transition: opacity 0.2s ease;
 }
 
-.stage-pill-dot {
-  width: 6px;
-  height: 6px;
+.card-photo-avatar {
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
-  background: #93c5fd;
-  box-shadow: 0 0 10px rgba(147, 197, 253, 0.9);
+  border: 1.5px dashed rgba(255, 232, 236, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 240, 243, 0.86);
 }
 
-.stage-title {
-  font-size: clamp(2.1rem, 5.5vw, 3.8rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
-  margin-bottom: 0.9rem;
-  color: var(--text-primary);
+.card-photo-caption {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 244, 246, 0.92);
+  letter-spacing: 0.01em;
 }
 
-.stage-subtitle {
-  font-size: clamp(0.95rem, 1.8vw, 1.08rem);
-  line-height: 1.65;
-  color: var(--text-secondary);
+.card-photo-hint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 224, 230, 0.7);
+}
+
+.card-photo-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.card-photo-slot.has-photo:hover .card-photo-actions {
+  opacity: 1;
+}
+
+.card-photo-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(20, 6, 12, 0.72);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.68rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.card-photo-chip:hover {
+  background: rgba(40, 10, 20, 0.9);
+}
+
+/* Gloss sheen overlay across the portrait frame so it blends into the metallic card */
+.card-photo-slot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.02) 38%,
+    transparent 60%,
+    rgba(255, 190, 205, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+/* Layer 4: Foreground pixel-dithered snow drift wrapping OVER the bottom of the stuck card */
+.snow-foreground-canvas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 112px;
+  z-index: 6;
+  pointer-events: none;
+  image-rendering: pixelated;
+  transition: opacity 0.55s ease;
+}
+
+body.snow-no-pile .snow-foreground-canvas {
+  opacity: 0;
 }
 
 /* Unobtrusive corner controls for dialing in the PixelSnow props */
@@ -352,6 +558,18 @@ body {
 }
 
 @media (max-width: 640px) {
+  .stuck-card-anchor {
+    transform: translateY(20px) rotate(-4.5deg) scale(0.92);
+  }
+
+  .stuck-card-anchor:hover {
+    transform: translateY(15px) rotate(-3.5deg) scale(0.92);
+  }
+
+  .snow-foreground-canvas {
+    height: 96px;
+  }
+
   .snow-controls {
     right: 0.85rem;
     bottom: 0.85rem;
