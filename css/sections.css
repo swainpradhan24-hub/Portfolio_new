@@ -107,9 +107,9 @@ body.theme-light .snow-depths {
 }
 
 .depths-container {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 5.5rem clamp(1.25rem, 4.5vw, 3.25rem) 5rem;
+  padding: 5.5rem clamp(1.25rem, 4vw, 3rem) 5rem;
   display: flex;
   flex-direction: column;
   gap: 5.25rem;
@@ -456,7 +456,7 @@ body.theme-light .section-card__tag {
 .carousel-stage-box {
   position: relative;
   width: 100%;
-  height: clamp(340px, 44vw, 450px);
+  height: clamp(390px, 46vw, 520px);
   border-radius: 18px;
   border: 1px solid var(--border-subtle);
   background:
@@ -703,9 +703,9 @@ body.theme-light .carousel-empty-shell {
 }
 
 .depths-footer {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 clamp(1.25rem, 4.5vw, 3.25rem) 4rem;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem;
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -162,7 +162,8 @@
     const along = axis === 'x' ? cardH : cardW;
     const step = 360 / count;
 
-    const n = Math.max(count, 3);
+    const minSlots = Math.max(3, Number(opts.minSlots) || 3);
+    const n = Math.max(count, minSlots);
     const pitch = (along + Number(opts.gap)) * layout.spread;
     const chord = pitch / (2 * Math.sin(Math.PI / n));
     const arc = (n * pitch) / (2 * Math.PI);
