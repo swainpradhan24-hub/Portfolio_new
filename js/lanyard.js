@@ -689,14 +689,14 @@ if (foilStrength > 0.0) {
       for (let i = 1; i <= JOINTS; i++) {
         nodes[i].copy(nodes[i - 1]);
         if (intro) {
-          nodes[i].x += sim.rest * 0.72;
-          nodes[i].y += sim.rest * 0.45;
+          nodes[i].x += sim.rest * 0.22;
+          nodes[i].y += sim.rest * 0.35;
         } else {
           nodes[i].y -= sim.rest;
         }
       }
       body.quaternion.identity();
-      if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI * 0.42);
+      if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI * 0.14);
       body.hang.set(0, layout.hangY, 0);
       const offset = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
       body.position.copy(nodes[JOINTS]).sub(offset);
@@ -899,8 +899,8 @@ if (foilStrength > 0.0) {
       const s = settings;
       const aspect = view.width / view.height;
       let viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
-      // Keep generous horizontal padding inside the lanyard canvas so a tilted or spinning card never clips
-      const minimumWidth = layout.width / 0.56;
+      // Keep generous horizontal padding inside the lanyard canvas so swinging/tilted/spinning cards never clip
+      const minimumWidth = layout.width / 0.48;
       if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
       const viewWidth = viewHeight * aspect;
       view.worldWidth = viewWidth;

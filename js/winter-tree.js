@@ -115,7 +115,7 @@
       width: GRID_W,
       height: GRID_H,
       class: 'winter-tree-svg',
-      shape-rendering: 'crispEdges',
+      'shape-rendering': 'crispEdges',
       role: 'img',
       'aria-label': 'Large pixel-art snowy pine tree with warm lights, portfolio navigation labels, and a character on a swing'
     });

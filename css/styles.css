@@ -346,8 +346,9 @@ body.theme-light .hero-tagline {
 .lanyard-hint {
   position: absolute;
   left: 50%;
-  top: 34%;
+  bottom: 16px;
   transform: translateX(-50%);
+  z-index: 9;
   padding: 0.3rem 0.72rem;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
@@ -359,7 +360,7 @@ body.theme-light .hero-tagline {
   color: var(--text-secondary);
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0.78;
+  opacity: 0.82;
 }
 
 /* Subtle "Scroll down" cue anchored cleanly at bottom center of hero */
