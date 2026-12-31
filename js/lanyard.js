@@ -899,7 +899,8 @@ if (foilStrength > 0.0) {
       const s = settings;
       const aspect = view.width / view.height;
       let viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
-      const minimumWidth = layout.width / 0.72;
+      // Keep generous horizontal padding inside the lanyard canvas so a tilted or spinning card never clips
+      const minimumWidth = layout.width / 0.56;
       if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
       const viewWidth = viewHeight * aspect;
       view.worldWidth = viewWidth;
@@ -917,15 +918,16 @@ if (foilStrength > 0.0) {
       const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
-      // Snow embed height: bottom edge of card sits ~18px above viewport bottom,
-      // neatly tucked behind the ~52px foreground snowbank crest
-      const bottomInsetWorld = (18 / Math.max(1, view.height)) * viewHeight;
+      // Snow embed height: bottom edge of card sits ~20px above viewport bottom,
+      // neatly tucked behind the foreground snowbank crest
+      const bottomInsetWorld = (20 / Math.max(1, view.height)) * viewHeight;
       sim.snowY = -viewHeight / 2 + layout.height / 2 + bottomInsetWorld;
       configureSimulation(sim, layout, anchorY - hangTop);
       sim.nodes[0].copy(sim.anchor);
       sim.previous[0].copy(sim.anchor);
       if (sim.mode === 'embedded') {
-        sim.embedPos.set(clamp(sim.embedPos.x, -viewWidth * 0.28, viewWidth * 0.28), sim.snowY, 0);
+        const safeHalf = Math.max(0, viewWidth * 0.46 - (layout.width * 0.54 + layout.height * 0.1));
+        sim.embedPos.set(clamp(sim.embedPos.x, -safeHalf, safeHalf), sim.snowY, 0);
       }
     };
 
@@ -1109,16 +1111,16 @@ if (foilStrength > 0.0) {
 
       sim.elapsed += dt;
 
-      // Trigger the dramatic clasp break-off right after the initial lanyard drop swing!
+      // Trigger the clasp break-off smoothly after 2-3 seconds of hanging & swinging!
       if (settings.breakOff && sim.mode === 'hanging' && !grab && sim.elapsed >= settings.breakDelay) {
         sim.mode = 'falling';
-        // Upward recoil on the snapped lanyard end + crisp forward/downward tumble on the card
-        velocities[JOINTS].set(-body.velocity.x * 0.25, 3.8, 0.4);
-        velocities[JOINTS - 1].y += 2.2;
-        body.velocity.x = clamp(body.velocity.x * 0.32, -1.35, 1.35);
-        body.velocity.y = Math.min(body.velocity.y, -1.6);
-        body.velocity.z *= 0.2;
-        body.angular.set(0.6, 1.4, -2.6);
+        // Gentle recoil on the snapped lanyard end + controlled downward fall centered in the box
+        velocities[JOINTS].set(-body.velocity.x * 0.2, 3.2, 0.3);
+        velocities[JOINTS - 1].y += 1.8;
+        body.velocity.x = clamp(body.velocity.x * 0.2, -0.55, 0.55);
+        body.velocity.y = Math.min(body.velocity.y, -0.8);
+        body.velocity.z *= 0.15;
+        body.angular.set(0.28, 0.65, -1.05);
       }
 
       const attached = sim.mode === 'hanging';
@@ -1187,15 +1189,19 @@ if (foilStrength > 0.0) {
             }
           }
 
-          body.velocity.y -= phys.gravity * (sim.mode === 'falling' ? 0.65 : 1) * h;
+          body.velocity.y -= phys.gravity * (sim.mode === 'falling' ? 0.52 : 1) * h;
           body.velocity.x += windX * 0.35 * h;
           body.velocity.z += windZ * 0.35 * h;
-          // Gently steer falling card back toward center of the right column so it never misses the snowbank
+          // Keep the falling card cleanly centered inside its stage so no corner ever clips the box edge
           if (sim.mode === 'falling' && !grab) {
-            body.velocity.x += (sim.anchor.x - body.position.x) * 3.5 * h;
-            body.velocity.z += (0 - body.position.z) * 5.0 * h;
+            body.velocity.x += (sim.anchor.x - body.position.x) * 8.5 * h;
+            body.velocity.z += (0 - body.position.z) * 6.0 * h;
           }
           body.position.addScaledVector(body.velocity, h);
+          if (sim.mode === 'falling' && !grab) {
+            const safeHalf = Math.max(0, view.worldWidth * 0.46 - (layout.width * 0.54 + layout.height * 0.1));
+            body.position.x = clamp(body.position.x, -safeHalf, safeHalf);
+          }
           rotateBody(body.quaternion, scratch.f.copy(body.angular).multiplyScalar(h));
         }
 
@@ -1238,12 +1244,13 @@ if (foilStrength > 0.0) {
         // 4. Snowbank impact detection when falling!
         if (sim.mode === 'falling' && !grab && body.position.y <= sim.snowY) {
           sim.mode = 'embedded';
-          const clampedX = clamp(body.position.x, -view.worldWidth * 0.2, view.worldWidth * 0.2);
+          const safeHalf = Math.max(0, view.worldWidth * 0.46 - (layout.width * 0.54 + layout.height * 0.1));
+          const clampedX = clamp(body.position.x, -safeHalf, safeHalf);
           sim.embedPos.set(clampedX, sim.snowY, 0);
-          sim.embedTiltZ = clamp(-0.11 + body.velocity.x * 0.025, -0.19, -0.05);
+          sim.embedTiltZ = clamp(-0.085 + body.velocity.x * 0.012, -0.11, -0.055);
           sim.embedFlipCurrent = sim.embedFlip;
-          sim.embedWobble = -0.22;
-          sim.embedWobbleVel = 3.2;
+          sim.embedWobble = -0.16;
+          sim.embedWobbleVel = 2.5;
           body.position.copy(sim.embedPos);
           body.velocity.set(0, 0, 0);
           body.angular.set(0, 0, 0);

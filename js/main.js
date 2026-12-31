@@ -141,7 +141,7 @@
       interactive: true,
       intro: true,
       breakOff: true,
-      breakDelay: 0.92,
+      breakDelay: 2.5,
       onSnowImpact: (sx, sy) => {
         if (window.portfolioDiver && window.portfolioDiver.splashAtScreen) {
           window.portfolioDiver.splashAtScreen(sx, sy, 34, '#fda4af');
@@ -503,10 +503,10 @@
     const cssW = window.innerWidth || 1280;
     const treeRect = treeStage ? treeStage.getBoundingClientRect() : null;
     if (treeRect && treeRect.width > 0) {
-      const centerX = treeRect.left + treeRect.width * 0.4;
+      const centerX = treeRect.left + treeRect.width * 0.44;
       return {
         centerX,
-        halfWidth: treeRect.width * 0.26,
+        halfWidth: treeRect.width * 0.34,
         normX: Math.min(0.95, Math.max(0.05, centerX / cssW))
       };
     }
