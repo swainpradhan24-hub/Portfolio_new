@@ -689,14 +689,14 @@ if (foilStrength > 0.0) {
       for (let i = 1; i <= JOINTS; i++) {
         nodes[i].copy(nodes[i - 1]);
         if (intro) {
-          nodes[i].x += sim.rest * 0.22;
-          nodes[i].y += sim.rest * 0.35;
+          nodes[i].x += sim.rest * 0.3;
+          nodes[i].y -= sim.rest * 0.88;
         } else {
           nodes[i].y -= sim.rest;
         }
       }
       body.quaternion.identity();
-      if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI * 0.14);
+      if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI * 0.1);
       body.hang.set(0, layout.hangY, 0);
       const offset = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
       body.position.copy(nodes[JOINTS]).sub(offset);
