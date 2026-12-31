@@ -196,9 +196,6 @@
 
   const SECTION_KEYS = ['education', 'qualifications', 'projects', 'certificates'];
   const sectionEls = {};
-  const carouselInstances = [];
-
-  const getCarouselFadeColor = isLight => (isLight ? '#eef3fb' : '#080e1c');
 
   const renderCarouselSection = (key, data, items) => {
     const wrap = document.createElement('div');
@@ -209,7 +206,7 @@
       shell.className = 'carousel-empty-shell';
       shell.innerHTML = `
         <div class="carousel-empty-ring" aria-hidden="true"></div>
-        <div class="carousel-empty-title">3D Carousel Ready</div>
+        <div class="carousel-empty-title">Carousel Ready</div>
         <p class="carousel-empty-text"></p>
       `;
       shell.querySelector('.carousel-empty-text').textContent = data.emptyText || 'Items coming soon.';
@@ -352,45 +349,31 @@
 
     syncActiveDetails(0);
 
-    if (window.createCircularCarousel) {
-      const instance = window.createCircularCarousel(stageMount, {
+    if (window.createFlexCarousel) {
+      const instance = window.createFlexCarousel(stageMount, {
         items: items.map(item => ({
           src: item.src || item.image || '',
           alt: item.alt || item.imageAlt || item.title || item.heading || '',
           title: item.title || item.heading || '',
           subtitle: item.subtitle || item.meta || ''
         })),
-        preset: 'cylinder',
+        preset: 'liquid',
         intro: 'rise',
-        cardWidth: 460,
-        aspectRatio: 16 / 10,
-        gap: 56,
-        minSlots: 5,
-        curve: 0.45,
-        tilt: -4,
-        perspective: 2200,
-        autoplay: 'drift',
-        speed: 12,
-        pauseOnHover: true,
+        cardHeight: 0.56,
+        gap: 16,
+        radius: 14,
+        fit: 'natural',
+        squeeze: 0.2,
         focusOnClick: true,
-        depthFade: 0.45,
-        fadeColor: getCarouselFadeColor(document.body.classList.contains('theme-light')),
-        cornerRadius: 16,
+        autoplay: false,
         captions: true,
-        ariaLabel: `${data.title} 3D showcase carousel`,
+        captureWheel: false,
+        ariaLabel: `${data.title} interactive showcase carousel`,
         onChange: index => syncActiveDetails(index),
-        onItemClick: (_, index, wasFront) => {
-          syncActiveDetails(index);
-          if (wasFront) {
-            const target = items[index];
-            const url = target && (target.liveUrl || target.repoUrl || target.linkUrl);
-            if (url) window.open(url, '_blank', 'noopener,noreferrer');
-          }
-        }
+        onSelect: index => syncActiveDetails(index)
       });
 
       if (instance) {
-        carouselInstances.push(instance);
         prevBtn.addEventListener('click', () => instance.stepBy(-1));
         nextBtn.addEventListener('click', () => instance.stepBy(1));
         pillButtons.forEach((pill, idx) => {
@@ -891,8 +874,6 @@
           : { color: '#cbd5e1', shineColor: '#ffffff', glow: 0.45 }
       );
     }
-    const nextFade = getCarouselFadeColor(Boolean(cfg.lightMode));
-    carouselInstances.forEach(c => c.setFadeColor && c.setFadeColor(nextFade));
     drawForegroundDrift();
   };
 

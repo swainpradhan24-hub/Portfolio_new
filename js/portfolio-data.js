@@ -27,10 +27,10 @@ window.PORTFOLIO_DATA = {
 
   projects: {
     title: 'Projects',
-    subtitle: 'Interactive 3D showcase — drag, scroll, or click a card to explore each build.',
+    subtitle: 'Drag, swipe, or click any card to expand and explore each build.',
     accent: '#6ee7b7',
     display: 'carousel',
-    emptyText: 'Projects will appear in this 3D carousel once added.',
+    emptyText: 'Projects will appear in this carousel once added.',
     items: [
       {
         src: './assets/project-portfolio.png',
@@ -40,7 +40,7 @@ window.PORTFOLIO_DATA = {
         badge: 'Web · 3D & Shaders',
         meta: 'Live on GitHub Pages',
         detail:
-          'Personal B.Tech CSE portfolio featuring layered WebGL2 pixel snow, a pixel-art pine tree with a swinging character that dives along your scroll, ShinyText typography, a breakaway 3D metallic lanyard pass, and 3D circular carousels.',
+          'Personal B.Tech CSE portfolio featuring layered WebGL2 pixel snow, a pixel-art pine tree with a swinging character that dives along your scroll, ShinyText typography, a breakaway 3D metallic lanyard pass, and liquid-glass WebGL2 carousels.',
         tags: ['HTML5', 'CSS3', 'Vanilla JS', 'WebGL2', 'Three.js'],
         repoUrl: 'https://github.com/swainpradhan24-hub/Portfolio_new',
         liveUrl: 'https://swainpradhan24-hub.github.io/Portfolio_new/'
@@ -66,7 +66,7 @@ window.PORTFOLIO_DATA = {
     subtitle: 'Verified courses, workshops, and credentials.',
     accent: '#fda4af',
     display: 'carousel',
-    emptyText: 'Certificates will appear in this 3D carousel once uploaded.',
+    emptyText: 'Certificates will appear in this carousel once uploaded.',
     items: []
   }
 };
