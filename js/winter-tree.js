@@ -112,6 +112,8 @@
 
     const svg = el('svg', {
       viewBox: `0 0 ${GRID_W} ${GRID_H}`,
+      width: GRID_W,
+      height: GRID_H,
       class: 'winter-tree-svg',
       shape-rendering: 'crispEdges',
       role: 'img',
