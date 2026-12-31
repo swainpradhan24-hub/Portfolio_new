@@ -1,7 +1,7 @@
 /**
  * Studio-grade Canvas Texture Generators for Swain Pradhan's 3D Lanyard Pass
- * Generates crisp 1024x1440 front & back card textures (with live photo support)
- * and a custom repeating woven lanyard strap texture.
+ * Top header and portrait frame are positioned well below the physical slot & ring
+ * so no text or badge is ever clipped at the top edge.
  */
 (function (global) {
   'use strict';
@@ -28,9 +28,8 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Soft studio radial highlights
-    const glowTop = ctx.createRadialGradient(W * 0.25, H * 0.16, 40, W * 0.25, H * 0.16, 620);
-    glowTop.addColorStop(0, 'rgba(255, 130, 155, 0.36)');
+    const glowTop = ctx.createRadialGradient(W * 0.25, H * 0.2, 40, W * 0.25, H * 0.2, 620);
+    glowTop.addColorStop(0, 'rgba(255, 130, 155, 0.34)');
     glowTop.addColorStop(1, 'rgba(255, 130, 155, 0)');
     ctx.fillStyle = glowTop;
     ctx.fillRect(0, 0, W, H);
@@ -41,13 +40,13 @@
     ctx.fillStyle = glowBot;
     ctx.fillRect(0, 0, W, H);
 
-    // Fine horizontal brushed-metal hairline texture
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.028)';
+    // Fine brushed-metal horizontal grain
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.026)';
     for (let y = 0; y < H; y += 6) {
       ctx.fillRect(0, y, W, 2);
     }
 
-    // Subtle inner metallic hairline frame
+    // Subtle inner metallic border inset
     roundRect(ctx, 36, 36, W - 72, H - 72, 64);
     ctx.strokeStyle = 'rgba(255, 224, 230, 0.22)';
     ctx.lineWidth = 3;
@@ -97,51 +96,50 @@
 
     paintCrimsonMetalBase(ctx);
 
-    // Header row (sits cleanly below the top lanyard cutout slot)
-    const headerY = 216;
-    roundRect(ctx, 84, headerY - 34, 246, 62, 31);
+    // Header row sits safely below the top lanyard cutout slot & metal ring (y >= 265)
+    const headerY = 296;
+    roundRect(ctx, 84, headerY - 32, 238, 60, 30);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 234, 238, 0.28)';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Checkmark circle icon
     ctx.beginPath();
-    ctx.arc(122, headerY - 3, 15, 0, Math.PI * 2);
+    ctx.arc(120, headerY - 2, 14, 0, Math.PI * 2);
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 3.2;
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(115, headerY - 3);
-    ctx.lineTo(120, headerY + 3);
-    ctx.lineTo(130, headerY - 9);
+    ctx.moveTo(114, headerY - 2);
+    ctx.lineTo(119, headerY + 3);
+    ctx.lineTo(128, headerY - 8);
     ctx.stroke();
 
     ctx.fillStyle = '#fff8f9';
-    ctx.font = '600 28px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.font = '600 26px Inter, -apple-system, Segoe UI, sans-serif';
     ctx.textBaseline = 'middle';
-    ctx.fillText('VERIFIED', 152, headerY - 2);
+    ctx.fillText('VERIFIED', 148, headerY - 1);
 
     // Right status chip: glowing emerald dot + CSE
     ctx.beginPath();
-    ctx.arc(834, headerY - 3, 9, 0, Math.PI * 2);
+    ctx.arc(834, headerY - 2, 9, 0, Math.PI * 2);
     ctx.fillStyle = '#4ade80';
     ctx.fill();
-    ctx.fillStyle = 'rgba(255, 232, 236, 0.88)';
-    ctx.font = '600 30px "JetBrains Mono", Consolas, monospace';
+    ctx.fillStyle = 'rgba(255, 232, 236, 0.9)';
+    ctx.font = '600 28px Inter, -apple-system, Segoe UI, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText('CSE', 936, headerY - 2);
+    ctx.fillText('CSE', 936, headerY - 1);
     ctx.textAlign = 'left';
 
     // Portrait Photo Frame
     const frameX = 84;
-    const frameY = 286;
+    const frameY = 358;
     const frameW = W - 168;
-    const frameH = 650;
+    const frameH = 562;
 
     ctx.save();
-    roundRect(ctx, frameX, frameY, frameW, frameH, 40);
+    roundRect(ctx, frameX, frameY, frameW, frameH, 38);
     ctx.clip();
 
     if (photoImg && photoImg.width > 0 && photoImg.height > 0) {
@@ -149,11 +147,9 @@
       const dw = photoImg.width * scale;
       const dh = photoImg.height * scale;
       const dx = frameX + (frameW - dw) * 0.5;
-      // Slight upward bias so faces stay centered nicely
       const dy = frameY + Math.min(0, (frameH - dh) * 0.25);
       ctx.drawImage(photoImg, dx, dy, dw, dh);
 
-      // Subtle glossy sheen across photo
       const sheen = ctx.createLinearGradient(frameX, frameY, frameX + frameW, frameY + frameH);
       sheen.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
       sheen.addColorStop(0.4, 'rgba(255, 255, 255, 0)');
@@ -168,19 +164,17 @@
       ctx.fillRect(frameX, frameY, frameW, frameH);
 
       const cx = frameX + frameW / 2;
-      const cy = frameY + frameH * 0.43;
+      const cy = frameY + frameH * 0.47;
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 108, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 106, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fill();
-      ctx.setLineDash([12, 10]);
-      ctx.strokeStyle = 'rgba(255, 232, 236, 0.48)';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255, 232, 236, 0.36)';
+      ctx.lineWidth = 3.5;
       ctx.stroke();
-      ctx.setLineDash([]);
 
-      // Minimal avatar head + shoulders
+      // Clean minimalist portrait silhouette (no internal upload instructions shown to visitors)
       ctx.strokeStyle = 'rgba(255, 240, 243, 0.9)';
       ctx.lineWidth = 7;
       ctx.lineCap = 'round';
@@ -192,46 +186,40 @@
       ctx.stroke();
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#fff5f7';
-      ctx.font = '600 38px Inter, -apple-system, Segoe UI, sans-serif';
-      ctx.fillText('Photo Slot', cx, frameY + frameH * 0.72);
-
-      ctx.fillStyle = 'rgba(255, 224, 230, 0.76)';
-      ctx.font = '500 24px "JetBrains Mono", Consolas, monospace';
-      ctx.fillText('USE UPLOAD PHOTO · ASSETS/PROFILE.JPG', cx, frameY + frameH * 0.81);
+      ctx.fillStyle = 'rgba(255, 236, 240, 0.78)';
+      ctx.font = '600 26px Inter, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText('SP · STUDENT PASS', cx, frameY + frameH * 0.82);
       ctx.textAlign = 'left';
     }
     ctx.restore();
 
-    // Crisp portrait frame border
-    roundRect(ctx, frameX, frameY, frameW, frameH, 40);
+    roundRect(ctx, frameX, frameY, frameW, frameH, 38);
     ctx.strokeStyle = 'rgba(255, 232, 236, 0.34)';
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
     // Identity Block
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 74px Inter, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('Swain Pradhan', 84, 1038);
+    ctx.font = '700 72px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('Swain Pradhan', 84, 1018);
 
-    ctx.fillStyle = 'rgba(255, 228, 233, 0.86)';
-    ctx.font = '500 42px Inter, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('CSE Student', 84, 1106);
+    ctx.fillStyle = 'rgba(255, 228, 233, 0.88)';
+    ctx.font = '500 40px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('CSE Student', 84, 1086);
 
-    // Subtle divider line
     ctx.fillStyle = 'rgba(255, 224, 230, 0.2)';
-    ctx.fillRect(84, 1164, W - 168, 2);
+    ctx.fillRect(84, 1146, W - 168, 2);
 
     // Footer: Program + Fingerprint Tile
-    ctx.fillStyle = 'rgba(255, 220, 226, 0.72)';
-    ctx.font = '500 26px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText('PROGRAM', 84, 1228);
+    ctx.fillStyle = 'rgba(255, 220, 226, 0.74)';
+    ctx.font = '600 24px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('PROGRAM', 84, 1212);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '600 44px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText('B.TECH · CSE', 84, 1288);
+    ctx.font = '600 42px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('B.TECH · CSE', 84, 1272);
 
-    drawFingerprintEmblem(ctx, W - 84 - 134, 1198, 134);
+    drawFingerprintEmblem(ctx, W - 84 - 128, 1188, 128);
 
     return canvas.toDataURL('image/png');
   }
@@ -246,11 +234,11 @@
     paintCrimsonMetalBase(ctx);
 
     const cx = W / 2;
-    const cy = H * 0.44;
+    const cy = H * 0.49;
 
-    // Centered monogram seal
+    // Centered monogram seal (well below the top lanyard slot)
     ctx.beginPath();
-    ctx.arc(cx, cy, 148, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 146, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 232, 236, 0.45)';
@@ -258,7 +246,7 @@
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 126, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 124, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255, 232, 236, 0.2)';
     ctx.lineWidth = 2;
     ctx.stroke();
@@ -266,19 +254,18 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 108px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.font = '700 106px Inter, -apple-system, Segoe UI, sans-serif';
     ctx.fillText('SP', cx, cy + 4);
 
-    ctx.font = '600 50px Inter, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('SWAIN PRADHAN', cx, cy + 236);
+    ctx.font = '600 48px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('SWAIN PRADHAN', cx, cy + 230);
 
-    ctx.fillStyle = 'rgba(255, 224, 230, 0.8)';
-    ctx.font = '500 28px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText('COMPUTER SCIENCE & ENGINEERING', cx, cy + 298);
+    ctx.fillStyle = 'rgba(255, 224, 230, 0.82)';
+    ctx.font = '500 26px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('B.TECH · COMPUTER SCIENCE & ENGINEERING', cx, cy + 290);
 
-    // Subtle barcode graphic
-    const barY = 1140;
-    const barH = 74;
+    const barY = 1152;
+    const barH = 70;
     let bx = 240;
     const pattern = [6, 4, 12, 4, 4, 8, 10, 4, 6, 14, 4, 8, 6, 4, 12, 6, 8, 4, 10, 6, 4, 12, 6, 8, 4, 10, 4, 6];
     ctx.fillStyle = 'rgba(255, 234, 238, 0.72)';
@@ -287,33 +274,33 @@
       bx += w * 2.1 + 5;
     });
 
-    ctx.fillStyle = 'rgba(255, 220, 228, 0.65)';
-    ctx.font = '500 24px "JetBrains Mono", Consolas, monospace';
-    ctx.fillText('DRAG TO SWING  ·  CLICK TO FLIP', cx, 1280);
+    ctx.fillStyle = 'rgba(255, 220, 228, 0.68)';
+    ctx.font = '500 24px Inter, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('DRAG TO SWING  ·  CLICK TO FLIP', cx, 1284);
 
     return canvas.toDataURL('image/png');
   }
 
   function createStrapUrl() {
+    // Compact woven crimson-trimmed strap with generous side padding so lettering never clips
     const canvas = document.createElement('canvas');
-    canvas.width = 768;
+    canvas.width = 512;
     canvas.height = 128;
     const ctx = canvas.getContext('2d');
     if (!ctx) return '';
 
-    // Deep obsidian-crimson woven strap with subtle red edge borders
     ctx.fillStyle = '#18080e';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = '#b91128';
-    ctx.fillRect(0, 0, canvas.width, 10);
-    ctx.fillRect(0, canvas.height - 10, canvas.width, 10);
+    ctx.fillRect(0, 0, canvas.width, 9);
+    ctx.fillRect(0, canvas.height - 9, canvas.width, 9);
 
-    ctx.fillStyle = 'rgba(255, 232, 236, 0.85)';
-    ctx.font = '600 34px "JetBrains Mono", Consolas, monospace';
+    ctx.fillStyle = 'rgba(255, 232, 236, 0.82)';
+    ctx.font = '600 24px Inter, -apple-system, Segoe UI, sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    ctx.fillText('SWAIN PRADHAN  ·  CSE  ·', canvas.width / 2, canvas.height / 2 + 2);
+    ctx.fillText('SWAIN PRADHAN   ·   CSE   ·', canvas.width / 2, canvas.height / 2 + 1);
 
     return canvas.toDataURL('image/png');
   }

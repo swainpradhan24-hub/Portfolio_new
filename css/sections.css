@@ -1,21 +1,21 @@
-/* Scrollable Winter-Depths Portfolio Sections & Sticky Navigation */
+/* Scrollable Winter-Night Portfolio Sections, Project Screenshot Cards & Sticky Nav */
 
 .depths-nav {
   position: fixed;
-  top: 1.15rem;
+  top: 1.1rem;
   left: 50%;
   transform: translate(-50%, -18px);
   z-index: 26;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.45rem;
+  gap: 0.3rem;
+  padding: 0.34rem 0.42rem;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--surface-glass-strong);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -28,14 +28,15 @@
 }
 
 .depths-nav__btn {
-  padding: 0.4rem 0.78rem;
+  min-height: 36px;
+  padding: 0.4rem 0.82rem;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.73rem;
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
@@ -43,19 +44,17 @@
 
 .depths-nav__btn:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .depths-nav__btn.is-active {
   color: var(--text-primary);
-  border-color: rgba(147, 197, 253, 0.45);
+  border-color: rgba(147, 197, 253, 0.48);
   background: rgba(147, 197, 253, 0.14);
 }
 
 .depths-nav__btn--top {
   color: #fde68a;
-  border-right: 1px solid var(--border-subtle);
-  border-radius: 999px;
   margin-right: 0.15rem;
 }
 
@@ -74,7 +73,7 @@ body.theme-light .depths-nav__btn--top {
   image-rendering: pixelated;
 }
 
-/* Main scrollable sections beneath the snowbank */
+/* Beneath-the-snow winter night backdrop */
 .snow-depths {
   position: relative;
   z-index: 4;
@@ -83,12 +82,16 @@ body.theme-light .depths-nav__btn--top {
     linear-gradient(
       180deg,
       rgba(220, 236, 255, 0.14) 0px,
-      rgba(12, 20, 38, 0.88) 72px,
-      rgba(6, 10, 21, 0.86) 360px,
-      rgba(4, 7, 15, 0.9) 100%
+      rgba(10, 17, 34, 0.9) 76px,
+      rgba(6, 10, 22, 0.88) 380px,
+      rgba(4, 7, 16, 0.92) 100%
     );
   border-top: 2px solid rgba(235, 245, 255, 0.28);
-  box-shadow: inset 0 24px 44px -18px rgba(210, 232, 255, 0.22);
+  box-shadow: inset 0 24px 46px -18px rgba(210, 232, 255, 0.22);
+}
+
+.snow-depths:focus {
+  outline: none;
 }
 
 body.theme-light .snow-depths {
@@ -109,36 +112,39 @@ body.theme-light .snow-depths {
   padding: 5.5rem clamp(1.25rem, 4.5vw, 3.25rem) 5rem;
   display: flex;
   flex-direction: column;
-  gap: 6.5rem;
+  gap: 5.25rem;
 }
 
+/* Winter-night frosted glass section container */
 .portfolio-section {
   --section-accent: #7dd3fc;
   position: relative;
   scroll-margin-top: 84px;
   padding: 2.25rem clamp(1.25rem, 3vw, 2.5rem);
-  border-radius: 24px;
+  border-radius: 22px;
   border: 1px solid var(--border-subtle);
-  background: rgba(10, 16, 30, 0.72);
+  background:
+    radial-gradient(ellipse 65% 45% at 0% 0%, rgba(147, 197, 253, 0.06), transparent 65%),
+    rgba(8, 14, 28, 0.78);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow:
-    0 24px 60px -24px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 24px 60px -24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(226, 240, 255, 0.14);
   transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 body.theme-light .portfolio-section {
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.16);
 }
 
 .portfolio-section.is-arrived {
   border-color: var(--section-accent);
   box-shadow:
-    0 24px 60px -24px rgba(0, 0, 0, 0.75),
+    0 24px 60px -24px rgba(0, 0, 0, 0.8),
     0 0 42px -14px var(--section-accent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .portfolio-section--education {
@@ -171,12 +177,11 @@ body.theme-light .portfolio-section {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   color: var(--section-accent);
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.5rem;
 }
 
 .section-dot {
@@ -188,27 +193,29 @@ body.theme-light .portfolio-section {
 }
 
 .section-title {
-  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
-  line-height: 1.12;
+  line-height: 1.18;
 }
 
 .section-subtitle {
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
   font-size: 0.94rem;
+  line-height: 1.55;
   color: var(--text-secondary);
 }
 
-/* Landing zone beside the section header where the boy pops out and waves while you read */
+/* Landing box beside the section header where the boy pops out and waves */
 .section-landing-pad {
   position: relative;
   width: 76px;
   height: 76px;
   flex: none;
   border-radius: 16px;
-  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(214, 232, 255, 0.14);
   background: radial-gradient(circle at 50% 88%, rgba(224, 242, 254, 0.14), transparent 72%);
   display: flex;
   align-items: flex-end;
@@ -219,7 +226,6 @@ body.theme-light .portfolio-section {
   transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Soft snow cushion at the bottom of the little box */
 .section-landing-pad::after {
   content: '';
   position: absolute;
@@ -235,8 +241,8 @@ body.theme-light .portfolio-section {
 
 .section-landing-pad.has-boy {
   border-style: solid;
-  border-color: rgba(226, 240, 255, 0.24);
-  background: radial-gradient(circle at 50% 82%, rgba(224, 242, 254, 0.2), rgba(12, 20, 38, 0.35) 75%);
+  border-color: rgba(226, 240, 255, 0.26);
+  background: radial-gradient(circle at 50% 82%, rgba(224, 242, 254, 0.2), rgba(12, 20, 38, 0.38) 75%);
   box-shadow: 0 0 24px -10px var(--section-accent);
 }
 
@@ -265,65 +271,53 @@ body.theme-light .portfolio-section {
 }
 
 @keyframes boyWaveFrameA {
-  0%, 49.9% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
+  0%, 49.9% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 @keyframes boyWaveFrameB {
-  0%, 49.9% {
-    opacity: 0;
-  }
-  50%, 100% {
-    opacity: 1;
-  }
+  0%, 49.9% { opacity: 0; }
+  50%, 100% { opacity: 1; }
 }
 
 @keyframes boyHappyBob {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .waving-boy-svg,
-  .waving-boy-frame--a,
-  .waving-boy-frame--b {
-    animation: none;
-  }
-
-  .waving-boy-frame--b {
-    opacity: 0;
-  }
+/* Minimalist winter-night empty column state */
+.section-empty {
+  padding: 2rem 1.5rem;
+  border-radius: 16px;
+  border: 1px dashed var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
+/* Card Grids (Standard & Project Screenshot Cards) */
 .section-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.25rem;
 }
 
 .section-card {
-  padding: 1.35rem 1.4rem;
   border-radius: 16px;
   border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(15, 23, 42, 0.45);
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  overflow: hidden;
   transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
 
 .section-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(214, 232, 255, 0.26);
+  background: rgba(19, 30, 54, 0.62);
 }
 
 body.theme-light .section-card {
@@ -335,6 +329,38 @@ body.theme-light .section-card:hover {
   border-color: rgba(15, 23, 42, 0.2);
 }
 
+.section-card__body {
+  padding: 1.35rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0.6rem;
+}
+
+/* Project card screenshot preview (16:10) */
+.project-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(circle at 50% 40%, rgba(110, 231, 183, 0.12), transparent 70%),
+    rgba(6, 11, 24, 0.85);
+}
+
+.project-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.section-card:hover .project-card__img {
+  transform: scale(1.03);
+}
+
 .section-card__top {
   display: flex;
   align-items: center;
@@ -344,33 +370,33 @@ body.theme-light .section-card:hover {
 }
 
 .section-card__badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 0.22rem 0.56rem;
+  padding: 0.22rem 0.58rem;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--section-accent);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .section-card__meta {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
 .section-card__heading {
-  font-size: 1.12rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-family: var(--font-pixel);
+  font-size: 1.02rem;
+  font-weight: 400;
   color: var(--text-primary);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .section-card__detail {
   font-size: 0.9rem;
-  line-height: 1.6;
+  line-height: 1.62;
   color: var(--text-secondary);
 }
 
@@ -379,15 +405,15 @@ body.theme-light .section-card:hover {
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: auto;
-  padding-top: 0.4rem;
+  padding-top: 0.45rem;
 }
 
 .section-card__tag {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  padding: 0.24rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.24rem 0.62rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(214, 232, 255, 0.09);
   color: var(--text-secondary);
 }
 
@@ -395,11 +421,21 @@ body.theme-light .section-card__tag {
   background: rgba(15, 23, 42, 0.07);
 }
 
+.section-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.55rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
 .section-card__link {
-  align-self: flex-start;
-  margin-top: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 500;
   color: var(--section-accent);
   text-decoration: none;
 }
@@ -418,13 +454,29 @@ body.theme-light .section-card__tag {
   flex-wrap: wrap;
   gap: 1rem;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waving-boy-svg,
+  .waving-boy-frame--a,
+  .waving-boy-frame--b {
+    animation: none;
+  }
+
+  .waving-boy-frame--b {
+    opacity: 0;
+  }
+
+  .section-card:hover .project-card__img {
+    transform: none;
+  }
 }
 
 @media (max-width: 720px) {
   .depths-nav {
     top: auto;
-    bottom: 0.9rem;
+    bottom: 0.85rem;
     max-width: calc(100vw - 1.5rem);
     overflow-x: auto;
   }

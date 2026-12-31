@@ -1,53 +1,84 @@
 (function () {
   'use strict';
 
-  // Once you upload your photo at ./assets/profile.jpg, set PHOTO_SRC = './assets/profile.jpg'.
-  // Until then, click "Upload Photo" in the top-right to preview your portrait on the 3D lanyard card!
+  // Set PHOTO_SRC = './assets/profile.jpg' once you add your portrait file to the repo.
   const PHOTO_SRC = '';
-  const PHOTO_STORAGE_KEY = 'swain_portfolio_card_photo';
+  // Set RESUME_URL = './assets/resume.pdf' (or a hosted URL) once your resume is ready.
+  const RESUME_URL = '';
 
-  const INITIAL_SNOW_CONFIG = {
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Background snow: cut density roughly in half with smaller, fainter flakes so text stands out
+  const INITIAL_BACK_SNOW = {
     color: '#ffffff',
     variant: 'snowflake',
-    density: 0.5,
-    speed: 1,
-    wind: 0.25,
-    sway: 0.5,
-    flakeSize: 1,
-    pixelSize: 3,
-    depth: 0.6,
-    brightness: 1,
-    glow: 0.8,
-    twinkle: 0.35,
+    density: 0.24,
+    speed: 0.78,
+    wind: 0.2,
+    sway: 0.45,
+    flakeSize: 0.55,
+    pixelSize: 2,
+    depth: 0.85,
+    brightness: 0.85,
+    glow: 0.45,
+    twinkle: 0.28,
     accumulate: true,
-    pilePeakX: 0.28,
+    pilePeakX: 0.22,
     mouseInteraction: true,
     intro: true,
     fade: 0,
-    opacity: 1,
+    opacity: 0.58,
     lightMode: false,
     paused: false
   };
 
+  // Foreground depth snow: just a few larger flakes gently drifting in front
+  const buildFrontSnowConfig = base => ({
+    color: base.color,
+    variant: base.variant,
+    density: Math.min(0.14, Math.max(0, base.density * 0.22)),
+    speed: base.speed * 1.45,
+    wind: Math.min(2, Math.max(-2, base.wind * 1.35)),
+    sway: 0.65,
+    flakeSize: 1.55,
+    pixelSize: 4,
+    depth: 0.3,
+    brightness: 0.95,
+    glow: Math.max(0.25, base.glow * 1.25),
+    twinkle: 0.35,
+    accumulate: false,
+    mouseInteraction: base.mouseInteraction,
+    intro: true,
+    fade: 0.08,
+    opacity: base.lightMode ? 0.48 : 0.4,
+    lightMode: base.lightMode,
+    paused: base.paused
+  });
+
   /* --------------------------------------------------------------------------
-   * 1. Mount Background PixelSnow
+   * 1. Mount Layered PixelSnow (Back faint layer + Front sparse large flakes)
    * ------------------------------------------------------------------------ */
   const snowMount = document.getElementById('pixel-snow-layer');
-  const snow = window.createPixelSnow(snowMount, INITIAL_SNOW_CONFIG);
+  const snowFrontMount = document.getElementById('pixel-snow-front');
+  const snow = window.createPixelSnow(snowMount, INITIAL_BACK_SNOW);
   if (!snow) return;
+  const frontSnow = snowFrontMount ? window.createPixelSnow(snowFrontMount, buildFrontSnowConfig(INITIAL_BACK_SNOW)) : null;
+
   window.portfolioSnow = snow;
+  window.portfolioFrontSnow = frontSnow;
+
+  const updateSnowLayers = partial => {
+    snow.update(partial);
+    if (frontSnow) frontSnow.update(buildFrontSnowConfig(snow.getOptions()));
+  };
 
   /* --------------------------------------------------------------------------
-   * 2. Mount 3D Physics Lanyard (Swain Pradhan — Shiny Red CSE Student Pass)
+   * 2. Mount 3D Physics Lanyard (Swain Pradhan — Crimson Metallic Student Pass)
    * ------------------------------------------------------------------------ */
   const lanyardMount = document.getElementById('lanyard-mount');
-  const photoInput = document.getElementById('card-photo-input');
-  const uploadPhotoBtn = document.getElementById('upload-photo-btn');
-
-  let lanyardInstance = null;
-  let currentFrontUrl = '';
   const backUrl = window.LanyardArt ? window.LanyardArt.createBackCardUrl() : '';
   const strapUrl = window.LanyardArt ? window.LanyardArt.createStrapUrl() : '';
+  let lanyardInstance = null;
 
   const loadImageEl = src =>
     new Promise(resolve => {
@@ -62,28 +93,11 @@
       img.src = src;
     });
 
-  const buildFrontWithPhoto = async photoSrc => {
-    const img = await loadImageEl(photoSrc);
-    currentFrontUrl = window.LanyardArt ? window.LanyardArt.createFrontCardUrl(img) : '';
-    if (lanyardInstance && currentFrontUrl) {
-      lanyardInstance.update({ frontImage: currentFrontUrl });
-    }
-    return currentFrontUrl;
-  };
-
   const mountLanyardWhenReady = async THREE => {
     if (!THREE || !lanyardMount || !window.createLanyard || lanyardInstance) return;
+    const photoImg = await loadImageEl(PHOTO_SRC);
+    const frontUrl = window.LanyardArt ? window.LanyardArt.createFrontCardUrl(photoImg) : '';
 
-    let initialPhoto = PHOTO_SRC;
-    if (!initialPhoto) {
-      try {
-        initialPhoto = localStorage.getItem(PHOTO_STORAGE_KEY) || '';
-      } catch (_) {
-        initialPhoto = '';
-      }
-    }
-
-    const frontUrl = await buildFrontWithPhoto(initialPhoto);
     lanyardInstance = window.createLanyard(lanyardMount, THREE, {
       frontImage: frontUrl,
       backImage: backUrl,
@@ -93,16 +107,16 @@
       orientation: 'portrait',
       finish: 'metallic',
       cornerRadius: 0.32,
-      size: 0.56,
+      size: 0.52,
       anchor: 'center',
-      strapLength: 0.52,
+      strapLength: 0.44,
       strapColor: '#18080e',
-      strapWidth: 0.65,
+      strapWidth: 0.62,
       metal: 'silver',
       gravity: 1,
-      damping: 0.45,
+      damping: 0.48,
       elasticity: 0.55,
-      breeze: 0.5,
+      breeze: 0.45,
       interactive: true,
       intro: true
     });
@@ -117,33 +131,30 @@
     });
   }
 
-  if (uploadPhotoBtn && photoInput) {
-    uploadPhotoBtn.addEventListener('click', () => photoInput.click());
-    photoInput.addEventListener('change', () => {
-      const file = photoInput.files && photoInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = typeof reader.result === 'string' ? reader.result : '';
-        if (!dataUrl) return;
-        buildFrontWithPhoto(dataUrl);
-        if (dataUrl.length < 2_500_000) {
-          try {
-            localStorage.setItem(PHOTO_STORAGE_KEY, dataUrl);
-          } catch (_) {}
-        }
-        uploadPhotoBtn.textContent = 'Photo Updated';
+  /* --------------------------------------------------------------------------
+   * 3. Hero Resume Button & Scroll-Down Cue
+   * ------------------------------------------------------------------------ */
+  const resumeBtn = document.getElementById('resume-btn');
+  const resumeStatus = document.getElementById('resume-status');
+  const scrollDownCue = document.getElementById('scroll-down-cue');
+
+  if (resumeBtn) {
+    resumeBtn.addEventListener('click', () => {
+      if (RESUME_URL) {
+        window.open(RESUME_URL, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (resumeStatus) {
+        resumeStatus.textContent = 'Resume will be available soon.';
         window.setTimeout(() => {
-          uploadPhotoBtn.textContent = 'Upload Photo';
-        }, 1800);
-      };
-      reader.readAsDataURL(file);
-      photoInput.value = '';
+          resumeStatus.textContent = '';
+        }, 2800);
+      }
     });
   }
 
   /* --------------------------------------------------------------------------
-   * 3. Mount Grand Winter Tree, Render Scrollable Sections & Wire Boy Snow-Dive
+   * 4. Mount Grand Winter Tree, Render Scrollable Sections & Wire Boy Snow-Dive
    * ------------------------------------------------------------------------ */
   const treeMount = document.getElementById('winter-tree-mount');
   const winterTree = treeMount && window.createWinterTree ? window.createWinterTree(treeMount) : null;
@@ -155,21 +166,102 @@
   const boyDiver = boyDiveCanvas && window.createBoyDiver ? window.createBoyDiver(boyDiveCanvas, winterTree) : null;
   window.portfolioDiver = boyDiver;
 
-  const SECTION_ORDER = [
-    { key: 'education', num: '01' },
-    { key: 'qualifications', num: '02' },
-    { key: 'projects', num: '03' },
-    { key: 'certificates', num: '04' }
-  ];
-
+  const SECTION_KEYS = ['education', 'qualifications', 'projects', 'certificates'];
   const sectionEls = {};
+
+  const renderSectionCard = (item, isProject) => {
+    const card = document.createElement('article');
+    card.className = isProject ? 'section-card project-card' : 'section-card';
+
+    if (isProject && item.image) {
+      const figure = document.createElement('figure');
+      figure.className = 'project-card__media';
+      const img = document.createElement('img');
+      img.className = 'project-card__img';
+      img.src = item.image;
+      img.alt = item.imageAlt || `${item.heading || 'Project'} screenshot`;
+      img.loading = 'lazy';
+      figure.appendChild(img);
+      card.appendChild(figure);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'section-card__body';
+
+    if (item.badge || item.meta) {
+      const top = document.createElement('div');
+      top.className = 'section-card__top';
+      if (item.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'section-card__badge';
+        badge.textContent = item.badge;
+        top.appendChild(badge);
+      }
+      if (item.meta) {
+        const meta = document.createElement('span');
+        meta.className = 'section-card__meta';
+        meta.textContent = item.meta;
+        top.appendChild(meta);
+      }
+      body.appendChild(top);
+    }
+
+    if (item.heading) {
+      const h3 = document.createElement('h3');
+      h3.className = 'section-card__heading';
+      h3.textContent = item.heading;
+      body.appendChild(h3);
+    }
+
+    if (item.detail) {
+      const p = document.createElement('p');
+      p.className = 'section-card__detail';
+      p.textContent = item.detail;
+      body.appendChild(p);
+    }
+
+    if (Array.isArray(item.tags) && item.tags.length > 0) {
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'section-card__tags';
+      item.tags.forEach(tagText => {
+        const tag = document.createElement('span');
+        tag.className = 'section-card__tag';
+        tag.textContent = tagText;
+        tagsWrap.appendChild(tag);
+      });
+      body.appendChild(tagsWrap);
+    }
+
+    const links = [];
+    if (item.repoUrl) links.push({ label: 'GitHub', url: item.repoUrl });
+    if (item.liveUrl) links.push({ label: 'Live Demo', url: item.liveUrl });
+    if (item.linkUrl) links.push({ label: item.linkLabel || 'View', url: item.linkUrl });
+
+    if (links.length > 0) {
+      const linksWrap = document.createElement('div');
+      linksWrap.className = 'section-card__links';
+      links.forEach(({ label, url }) => {
+        const a = document.createElement('a');
+        a.className = 'section-card__link';
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = `${label} ->`;
+        linksWrap.appendChild(a);
+      });
+      body.appendChild(linksWrap);
+    }
+
+    card.appendChild(body);
+    return card;
+  };
 
   const renderScrollableSections = () => {
     if (!depthsContainer) return;
     const dataset = window.PORTFOLIO_DATA || {};
     depthsContainer.innerHTML = '';
 
-    SECTION_ORDER.forEach(({ key, num }) => {
+    SECTION_KEYS.forEach(key => {
       const data = dataset[key];
       if (!data) return;
 
@@ -177,6 +269,7 @@
       section.id = `section-${key}`;
       section.className = `portfolio-section portfolio-section--${key}`;
       section.dataset.sectionKey = key;
+      section.setAttribute('aria-labelledby', `heading-${key}`);
 
       const header = document.createElement('header');
       header.className = 'section-header';
@@ -184,78 +277,28 @@
         <div>
           <div class="section-eyebrow">
             <span class="section-dot" aria-hidden="true"></span>
-            <span>${num} · Swain Pradhan</span>
+            <span>Swain Pradhan</span>
           </div>
-          <h2 class="section-title">${data.title}</h2>
+          <h2 id="heading-${key}" class="section-title">${data.title}</h2>
           <p class="section-subtitle">${data.subtitle || ''}</p>
         </div>
         <div class="section-landing-pad" aria-hidden="true"></div>
       `;
       section.appendChild(header);
 
-      const grid = document.createElement('div');
-      grid.className = 'section-grid';
+      const items = Array.isArray(data.items) ? data.items : [];
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'section-empty';
+        empty.textContent = data.emptyText || 'Details coming soon.';
+        section.appendChild(empty);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'section-grid';
+        items.forEach(item => grid.appendChild(renderSectionCard(item, key === 'projects')));
+        section.appendChild(grid);
+      }
 
-      (data.items || []).forEach(item => {
-        const card = document.createElement('article');
-        card.className = 'section-card';
-
-        const top = document.createElement('div');
-        top.className = 'section-card__top';
-        if (item.badge) {
-          const badge = document.createElement('span');
-          badge.className = 'section-card__badge';
-          badge.textContent = item.badge;
-          top.appendChild(badge);
-        }
-        if (item.meta) {
-          const meta = document.createElement('span');
-          meta.className = 'section-card__meta';
-          meta.textContent = item.meta;
-          top.appendChild(meta);
-        }
-        card.appendChild(top);
-
-        if (item.heading) {
-          const h3 = document.createElement('h3');
-          h3.className = 'section-card__heading';
-          h3.textContent = item.heading;
-          card.appendChild(h3);
-        }
-
-        if (item.detail) {
-          const p = document.createElement('p');
-          p.className = 'section-card__detail';
-          p.textContent = item.detail;
-          card.appendChild(p);
-        }
-
-        if (Array.isArray(item.tags) && item.tags.length > 0) {
-          const tagsWrap = document.createElement('div');
-          tagsWrap.className = 'section-card__tags';
-          item.tags.forEach(tagText => {
-            const tag = document.createElement('span');
-            tag.className = 'section-card__tag';
-            tag.textContent = tagText;
-            tagsWrap.appendChild(tag);
-          });
-          card.appendChild(tagsWrap);
-        }
-
-        if (item.linkUrl) {
-          const link = document.createElement('a');
-          link.className = 'section-card__link';
-          link.href = item.linkUrl;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = `${item.linkLabel || 'Open link'} ->`;
-          card.appendChild(link);
-        }
-
-        grid.appendChild(card);
-      });
-
-      section.appendChild(grid);
       depthsContainer.appendChild(section);
       sectionEls[key] = section;
     });
@@ -270,7 +313,10 @@
 
   const setActiveNav = key => {
     navSectionBtns.forEach(btn => {
-      btn.classList.toggle('is-active', btn.dataset.navSection === key);
+      const active = btn.dataset.navSection === key;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
     });
   };
 
@@ -296,10 +342,19 @@
     if (boyDiver) {
       boyDiver.diveToSection(targetEl, { accent, onArrive: highlightArrival });
     } else {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
       highlightArrival();
     }
   };
+
+  if (scrollDownCue) {
+    scrollDownCue.addEventListener('click', () => {
+      const firstSection = sectionEls.education || document.getElementById('snow-depths');
+      if (firstSection) {
+        firstSection.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  }
 
   branchBtns.forEach(btn => {
     const key = btn.dataset.section;
@@ -325,12 +380,11 @@
   const scrollBackToTree = () => {
     if (boyDiver) boyDiver.stop(true);
     if (winterTree) winterTree.setHighlightedBranch('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
   scrollTopBtns.forEach(btn => btn.addEventListener('click', scrollBackToTree));
 
-  // Show sticky depths nav below the hero + return the boy to the swing when scrolled back up to the tree
   const heroScene = document.getElementById('hero-scene');
   let scrollTicking = false;
   const onScroll = () => {
@@ -342,19 +396,17 @@
       const heroH = heroScene ? heroScene.offsetHeight : window.innerHeight;
 
       if (depthsNav) {
-        depthsNav.classList.toggle('is-visible', y > heroH * 0.52);
+        depthsNav.classList.toggle('is-visible', y > heroH * 0.55);
       }
 
-      // When user returns to the top tree view (and no dive is running), place the boy back on his swing
       if (y < 60 && (!boyDiver || !boyDiver.isActive())) {
         if (boyDiver && boyDiver.clearDockedBoy) boyDiver.clearDockedBoy();
         if (winterTree && winterTree.setBoyOnSwing) winterTree.setBoyOnSwing(true);
       }
 
-      // Scroll-spy active section highlight
       const probeThreshold = window.innerHeight * 0.38;
       let currentKey = '';
-      for (const { key } of SECTION_ORDER) {
+      for (const key of SECTION_KEYS) {
         const el = sectionEls[key];
         if (!el) continue;
         if (el.getBoundingClientRect().top <= probeThreshold) currentKey = key;
@@ -366,7 +418,7 @@
   onScroll();
 
   /* --------------------------------------------------------------------------
-   * 4. Foreground Pixel-Dithered Snow Drift (wraps over the tree roots & horizon)
+   * 5. Foreground Pixel-Dithered Snow Drift (wraps over the tree roots & horizon)
    * ------------------------------------------------------------------------ */
   const fgCanvas = document.getElementById('snow-foreground-canvas');
   const fgCtx = fgCanvas ? fgCanvas.getContext('2d') : null;
@@ -384,7 +436,7 @@
         normX: Math.min(0.95, Math.max(0.05, centerX / cssW))
       };
     }
-    return { centerX: cssW * 0.26, halfWidth: 165, normX: 0.26 };
+    return { centerX: cssW * 0.22, halfWidth: 155, normX: 0.22 };
   };
 
   const parseHexRgb = hex => {
@@ -405,7 +457,7 @@
 
     const cssW = window.innerWidth;
     const cssH = fgCanvas.clientHeight || 104;
-    const px = Math.max(2, Math.round(cfg.pixelSize || 3));
+    const px = 3;
     const cols = Math.ceil(cssW / px);
     const rows = Math.ceil(cssH / px);
 
@@ -426,12 +478,12 @@
       const u = x / Math.max(1, cols - 1);
       const tdx = (x - treeCenterCol) / Math.max(1, treeHalfCols);
       const baseWave =
-        0.26 +
-        0.09 * Math.sin(x * 0.05 + Math.sin(x * 0.017) * 1.9) +
-        0.05 * Math.cos(x * 0.026 + 0.9);
+        0.24 +
+        0.08 * Math.sin(x * 0.05 + Math.sin(x * 0.017) * 1.9) +
+        0.045 * Math.cos(x * 0.026 + 0.9);
       const treeMound = Math.exp(-Math.pow(tdx / 0.9, 2)) * 0.28;
-      const rightDune = Math.exp(-Math.pow((u - 0.82) / 0.22, 2)) * 0.14;
-      const edgeLift = Math.pow(Math.abs(u - 0.5) * 2, 2.2) * 0.12;
+      const rightDune = Math.exp(-Math.pow((u - 0.85) / 0.2, 2)) * 0.14;
+      const edgeLift = Math.pow(Math.abs(u - 0.5) * 2, 2.2) * 0.1;
 
       const heightRows = Math.min(
         rows - 2,
@@ -491,17 +543,14 @@
 
   window.addEventListener('resize', syncSnowAlignment, { passive: true });
   syncSnowAlignment();
-  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    tickForeground(performance.now());
-  }
+  if (!reducedMotion) tickForeground(performance.now());
 
   /* --------------------------------------------------------------------------
-   * 5. Collapsible Snow Tuner Controls
+   * 6. Compact Snow Settings Icon & Popover
    * ------------------------------------------------------------------------ */
   const panel = document.getElementById('snow-panel');
   const togglePanelBtn = document.getElementById('toggle-panel-btn');
   const resetBtn = document.getElementById('reset-snow-btn');
-  const copyBtn = document.getElementById('copy-config-btn');
 
   const colorInput = document.getElementById('snow-color');
   const colorValue = document.getElementById('snow-color-val');
@@ -511,8 +560,6 @@
     { id: 'snow-density', key: 'density', digits: 2 },
     { id: 'snow-speed', key: 'speed', digits: 2 },
     { id: 'snow-wind', key: 'wind', digits: 2 },
-    { id: 'snow-flake-size', key: 'flakeSize', digits: 2 },
-    { id: 'snow-pixel-size', key: 'pixelSize', digits: 0 },
     { id: 'snow-glow', key: 'glow', digits: 2 }
   ];
 
@@ -524,8 +571,8 @@
   ];
 
   const syncUi = cfg => {
-    colorInput.value = cfg.color;
-    colorValue.textContent = cfg.color;
+    if (colorInput) colorInput.value = cfg.color;
+    if (colorValue) colorValue.textContent = cfg.color;
 
     variantButtons.forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.variant === cfg.variant);
@@ -554,35 +601,46 @@
       panel.hidden = isOpen;
       togglePanelBtn.setAttribute('aria-expanded', String(!isOpen));
     });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        panel.hidden = true;
+        togglePanelBtn.setAttribute('aria-expanded', 'false');
+        togglePanelBtn.focus();
+      }
+    });
   }
 
   variantButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      snow.update({ variant: btn.dataset.variant });
+      updateSnowLayers({ variant: btn.dataset.variant });
       syncUi(snow.getOptions());
     });
   });
 
-  colorInput.addEventListener('input', () => {
-    const color = colorInput.value;
-    snow.update({ color });
-    colorValue.textContent = color;
-    drawForegroundDrift();
-  });
+  if (colorInput) {
+    colorInput.addEventListener('input', () => {
+      const color = colorInput.value;
+      updateSnowLayers({ color });
+      if (colorValue) colorValue.textContent = color;
+      drawForegroundDrift();
+    });
+  }
 
   rangeBindings.forEach(({ id, key, digits }) => {
     const input = document.getElementById(id);
     const output = document.getElementById(`${id}-val`);
+    if (!input) return;
     input.addEventListener('input', () => {
       const value = Number(input.value);
-      snow.update({ [key]: value });
-      output.textContent = value.toFixed(digits);
-      if (key === 'pixelSize') drawForegroundDrift();
+      updateSnowLayers({ [key]: value });
+      if (output) output.textContent = value.toFixed(digits);
     });
   });
 
   toggleBindings.forEach(({ id, key }) => {
     const input = document.getElementById(id);
+    if (!input) return;
     input.addEventListener('change', () => {
       const next = { [key]: input.checked };
       if (key === 'lightMode') {
@@ -594,50 +652,17 @@
           next.color = '#ffffff';
         }
       }
-      snow.update(next);
+      updateSnowLayers(next);
       syncUi(snow.getOptions());
     });
   });
 
-  resetBtn.addEventListener('click', () => {
-    snow.update(INITIAL_SNOW_CONFIG);
-    syncUi(snow.getOptions());
-  });
-
-  copyBtn.addEventListener('click', async () => {
-    const cfg = snow.getOptions();
-    const snippet = JSON.stringify(
-      {
-        color: cfg.color,
-        variant: cfg.variant,
-        density: cfg.density,
-        speed: cfg.speed,
-        wind: cfg.wind,
-        flakeSize: cfg.flakeSize,
-        pixelSize: cfg.pixelSize,
-        glow: cfg.glow,
-        accumulate: cfg.accumulate,
-        mouseInteraction: cfg.mouseInteraction,
-        lightMode: cfg.lightMode
-      },
-      null,
-      2
-    );
-
-    try {
-      await navigator.clipboard.writeText(snippet);
-      copyBtn.textContent = 'Copied Config';
-      window.setTimeout(() => {
-        copyBtn.textContent = 'Copy Snow Config';
-      }, 1600);
-    } catch (_) {
-      copyBtn.textContent = 'See Console';
-      console.log('PixelSnow config:', snippet);
-      window.setTimeout(() => {
-        copyBtn.textContent = 'Copy Snow Config';
-      }, 1600);
-    }
-  });
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      updateSnowLayers(INITIAL_BACK_SNOW);
+      syncUi(snow.getOptions());
+    });
+  }
 
   syncUi(snow.getOptions());
 })();

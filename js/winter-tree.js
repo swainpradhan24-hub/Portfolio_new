@@ -159,8 +159,21 @@
         <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.22" />
         <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
       </radialGradient>
-      <filter id="wt-branch-glow" x="-15%" y="-15%" width="130%" height="130%">
-        <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#bae6fd" flood-opacity="0.42" />
+      <filter id="wt-glow-education" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="0" stdDeviation="6.5" flood-color="#7dd3fc" flood-opacity="0.78" />
+        <feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#e0f2fe" flood-opacity="0.65" />
+      </filter>
+      <filter id="wt-glow-qualifications" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="0" stdDeviation="6.5" flood-color="#fcd34d" flood-opacity="0.76" />
+        <feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#fef3c7" flood-opacity="0.65" />
+      </filter>
+      <filter id="wt-glow-projects" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="0" stdDeviation="6.5" flood-color="#6ee7b7" flood-opacity="0.78" />
+        <feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#d1fae5" flood-opacity="0.65" />
+      </filter>
+      <filter id="wt-glow-certificates" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="0" stdDeviation="6.5" flood-color="#fda4af" flood-opacity="0.78" />
+        <feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#ffe4e6" flood-opacity="0.65" />
       </filter>
     `;
     svg.appendChild(defs);
