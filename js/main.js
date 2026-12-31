@@ -196,6 +196,208 @@
 
   const SECTION_KEYS = ['education', 'qualifications', 'projects', 'certificates'];
   const sectionEls = {};
+  const carouselInstances = [];
+
+  const getCarouselFadeColor = isLight => (isLight ? '#eef3fb' : '#080e1c');
+
+  const renderCarouselSection = (key, data, items) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'carousel-section';
+
+    if (items.length === 0) {
+      const shell = document.createElement('div');
+      shell.className = 'carousel-empty-shell';
+      shell.innerHTML = `
+        <div class="carousel-empty-ring" aria-hidden="true"></div>
+        <div class="carousel-empty-title">3D Carousel Ready</div>
+        <p class="carousel-empty-text"></p>
+      `;
+      shell.querySelector('.carousel-empty-text').textContent = data.emptyText || 'Items coming soon.';
+      wrap.appendChild(shell);
+      return wrap;
+    }
+
+    const stageBox = document.createElement('div');
+    stageBox.className = 'carousel-stage-box';
+    const stageMount = document.createElement('div');
+    stageMount.className = 'carousel-stage-mount';
+    stageBox.appendChild(stageMount);
+    wrap.appendChild(stageBox);
+
+    const controls = document.createElement('div');
+    controls.className = 'carousel-controls';
+
+    const navGroup = document.createElement('div');
+    navGroup.className = 'carousel-nav-group';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'carousel-nav-btn';
+    prevBtn.setAttribute('aria-label', `Previous ${data.title.toLowerCase()} item`);
+    prevBtn.textContent = '<- Prev';
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'carousel-nav-btn';
+    nextBtn.setAttribute('aria-label', `Next ${data.title.toLowerCase()} item`);
+    nextBtn.textContent = 'Next ->';
+
+    navGroup.appendChild(prevBtn);
+    navGroup.appendChild(nextBtn);
+    controls.appendChild(navGroup);
+
+    const pillsWrap = document.createElement('div');
+    pillsWrap.className = 'carousel-pills';
+    const pillButtons = items.map((item, idx) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = idx === 0 ? 'carousel-pill is-active' : 'carousel-pill';
+      pill.textContent = item.title || item.heading || `Item ${idx + 1}`;
+      pillsWrap.appendChild(pill);
+      return pill;
+    });
+    controls.appendChild(pillsWrap);
+    wrap.appendChild(controls);
+
+    const details = document.createElement('article');
+    details.className = 'carousel-active-details';
+    details.setAttribute('aria-live', 'polite');
+    wrap.appendChild(details);
+
+    const syncActiveDetails = index => {
+      const item = items[index] || items[0];
+      if (!item) return;
+
+      pillButtons.forEach((pill, i) => {
+        const active = i === index;
+        pill.classList.toggle('is-active', active);
+        pill.setAttribute('aria-pressed', String(active));
+      });
+
+      details.innerHTML = '';
+
+      const head = document.createElement('div');
+      head.className = 'carousel-active-details__header';
+
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'carousel-active-details__title';
+      titleEl.textContent = item.title || item.heading || '';
+      head.appendChild(titleEl);
+
+      if (item.badge || item.meta) {
+        const top = document.createElement('div');
+        top.className = 'section-card__top';
+        if (item.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'section-card__badge';
+          badge.textContent = item.badge;
+          top.appendChild(badge);
+        }
+        if (item.meta) {
+          const meta = document.createElement('span');
+          meta.className = 'section-card__meta';
+          meta.textContent = item.meta;
+          top.appendChild(meta);
+        }
+        head.appendChild(top);
+      }
+      details.appendChild(head);
+
+      if (item.detail) {
+        const p = document.createElement('p');
+        p.className = 'carousel-active-details__desc';
+        p.textContent = item.detail;
+        details.appendChild(p);
+      }
+
+      const footer = document.createElement('div');
+      footer.className = 'carousel-active-details__footer';
+
+      if (Array.isArray(item.tags) && item.tags.length > 0) {
+        const tagsWrap = document.createElement('div');
+        tagsWrap.className = 'section-card__tags';
+        tagsWrap.style.marginTop = '0';
+        tagsWrap.style.paddingTop = '0';
+        item.tags.forEach(tagText => {
+          const tag = document.createElement('span');
+          tag.className = 'section-card__tag';
+          tag.textContent = tagText;
+          tagsWrap.appendChild(tag);
+        });
+        footer.appendChild(tagsWrap);
+      }
+
+      const links = [];
+      if (item.liveUrl) links.push({ label: 'Live Demo', url: item.liveUrl, primary: true });
+      if (item.repoUrl) links.push({ label: 'GitHub', url: item.repoUrl, primary: !item.liveUrl });
+      if (item.linkUrl) links.push({ label: item.linkLabel || 'View Credential', url: item.linkUrl, primary: true });
+
+      if (links.length > 0) {
+        const linksWrap = document.createElement('div');
+        linksWrap.className = 'carousel-active-details__links';
+        links.forEach(({ label, url, primary }) => {
+          const a = document.createElement('a');
+          a.className = primary ? 'carousel-action-link carousel-action-link--primary' : 'carousel-action-link';
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = `${label} ->`;
+          linksWrap.appendChild(a);
+        });
+        footer.appendChild(linksWrap);
+      }
+
+      if (footer.childNodes.length > 0) details.appendChild(footer);
+    };
+
+    syncActiveDetails(0);
+
+    if (window.createCircularCarousel) {
+      const instance = window.createCircularCarousel(stageMount, {
+        items: items.map(item => ({
+          src: item.src || item.image || '',
+          alt: item.alt || item.imageAlt || item.title || item.heading || '',
+          title: item.title || item.heading || '',
+          subtitle: item.subtitle || item.meta || ''
+        })),
+        preset: 'cylinder',
+        intro: 'rise',
+        cardWidth: 310,
+        aspectRatio: 16 / 10,
+        gap: 36,
+        tilt: -6,
+        autoplay: 'drift',
+        speed: 12,
+        pauseOnHover: true,
+        focusOnClick: true,
+        depthFade: 0.48,
+        fadeColor: getCarouselFadeColor(document.body.classList.contains('theme-light')),
+        cornerRadius: 14,
+        captions: true,
+        ariaLabel: `${data.title} 3D showcase carousel`,
+        onChange: index => syncActiveDetails(index),
+        onItemClick: (_, index, wasFront) => {
+          syncActiveDetails(index);
+          if (wasFront) {
+            const target = items[index];
+            const url = target && (target.liveUrl || target.repoUrl || target.linkUrl);
+            if (url) window.open(url, '_blank', 'noopener,noreferrer');
+          }
+        }
+      });
+
+      if (instance) {
+        carouselInstances.push(instance);
+        prevBtn.addEventListener('click', () => instance.stepBy(-1));
+        nextBtn.addEventListener('click', () => instance.stepBy(1));
+        pillButtons.forEach((pill, idx) => {
+          pill.addEventListener('click', () => instance.focusIndex(idx));
+        });
+      }
+    }
+
+    return wrap;
+  };
 
   const renderSectionCard = (item, isProject) => {
     const card = document.createElement('article');
@@ -315,7 +517,9 @@
       section.appendChild(header);
 
       const items = Array.isArray(data.items) ? data.items : [];
-      if (items.length === 0) {
+      if (data.display === 'carousel') {
+        section.appendChild(renderCarouselSection(key, data, items));
+      } else if (items.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'section-empty';
         empty.textContent = data.emptyText || 'Details coming soon.';
@@ -684,6 +888,8 @@
           : { color: '#cbd5e1', shineColor: '#ffffff', glow: 0.45 }
       );
     }
+    const nextFade = getCarouselFadeColor(Boolean(cfg.lightMode));
+    carouselInstances.forEach(c => c.setFadeColor && c.setFadeColor(nextFade));
     drawForegroundDrift();
   };
 

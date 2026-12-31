@@ -444,6 +444,264 @@ body.theme-light .section-card__tag {
   text-decoration: underline;
 }
 
+/* --------------------------------------------------------------------------
+ * 3D CircularCarousel Showcase (Projects & Certificates)
+ * ------------------------------------------------------------------------ */
+.carousel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.carousel-stage-box {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 44vw, 450px);
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(110, 231, 183, 0.08), transparent 72%),
+    rgba(6, 11, 24, 0.62);
+  overflow: hidden;
+  box-shadow: inset 0 0 42px rgba(2, 6, 18, 0.55);
+}
+
+.portfolio-section--certificates .carousel-stage-box {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(253, 164, 175, 0.08), transparent 72%),
+    rgba(6, 11, 24, 0.62);
+}
+
+body.theme-light .carousel-stage-box {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(59, 130, 246, 0.08), transparent 72%),
+    rgba(238, 243, 251, 0.85);
+  box-shadow: inset 0 0 32px rgba(15, 23, 42, 0.06);
+}
+
+.carousel-stage-mount {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.carousel-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.carousel-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.55);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.carousel-nav-btn:hover {
+  border-color: var(--section-accent);
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+body.theme-light .carousel-nav-btn {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+body.theme-light .carousel-nav-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.carousel-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.carousel-pill {
+  min-height: 34px;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.carousel-pill:hover {
+  color: var(--text-primary);
+  border-color: rgba(214, 232, 255, 0.32);
+}
+
+.carousel-pill.is-active {
+  color: var(--text-primary);
+  border-color: var(--section-accent);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+body.theme-light .carousel-pill.is-active {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+/* Synchronized details panel below the 3D ring */
+.carousel-active-details {
+  padding: 1.35rem 1.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: border-color 0.25s ease;
+}
+
+body.theme-light .carousel-active-details {
+  background: rgba(15, 23, 42, 0.035);
+}
+
+.carousel-active-details__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.carousel-active-details__title {
+  font-family: var(--font-pixel);
+  font-size: 1.08rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.32;
+}
+
+.carousel-active-details__desc {
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+.carousel-active-details__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.carousel-active-details__links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.carousel-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.42rem 0.92rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.carousel-action-link:hover {
+  border-color: var(--section-accent);
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+.carousel-action-link--primary {
+  border-color: var(--section-accent);
+  background: rgba(110, 231, 183, 0.12);
+  color: var(--section-accent);
+}
+
+.portfolio-section--certificates .carousel-action-link--primary {
+  background: rgba(253, 164, 175, 0.12);
+}
+
+body.theme-light .carousel-action-link {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* Ready-state empty carousel shell (Certificates before items are uploaded) */
+.carousel-empty-shell {
+  position: relative;
+  min-height: 220px;
+  padding: 2.25rem 1.5rem;
+  border-radius: 18px;
+  border: 1px dashed var(--border-subtle);
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 50%, rgba(253, 164, 175, 0.07), transparent 72%),
+    rgba(6, 11, 24, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+body.theme-light .carousel-empty-shell {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+.carousel-empty-ring {
+  width: 68px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--section-accent);
+  opacity: 0.55;
+}
+
+.carousel-empty-title {
+  font-family: var(--font-pixel);
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.carousel-empty-text {
+  max-width: 420px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
 .depths-footer {
   max-width: 1120px;
   margin: 0 auto;
@@ -494,5 +752,17 @@ body.theme-light .section-card__tag {
   .waving-boy-svg {
     width: 46px;
     height: 50px;
+  }
+
+  .carousel-stage-box {
+    height: 320px;
+  }
+
+  .carousel-controls {
+    justify-content: center;
+  }
+
+  .carousel-active-details {
+    padding: 1.15rem 1.1rem;
   }
 }
