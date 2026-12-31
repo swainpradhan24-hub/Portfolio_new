@@ -73,6 +73,27 @@
   };
 
   /* --------------------------------------------------------------------------
+   * 1b. Mount ShinyText for Hero Name ("SWAIN PRADHAN")
+   * ------------------------------------------------------------------------ */
+  const heroNameMount = document.getElementById('hero-name-shiny');
+  const heroShinyText =
+    heroNameMount && window.createShinyText
+      ? window.createShinyText(heroNameMount, {
+          text: 'SWAIN PRADHAN',
+          color: '#cbd5e1',
+          shineColor: '#ffffff',
+          speed: 2.4,
+          delay: 0.5,
+          angle: 118,
+          shineWidth: 42,
+          softness: 0.8,
+          glow: 0.45,
+          trigger: 'loop'
+        })
+      : null;
+  window.portfolioHeroShiny = heroShinyText;
+
+  /* --------------------------------------------------------------------------
    * 2. Mount 3D Physics Lanyard (Swain Pradhan — Crimson Metallic Student Pass)
    * ------------------------------------------------------------------------ */
   const lanyardMount = document.getElementById('lanyard-mount');
@@ -320,6 +341,16 @@
     });
   };
 
+  const highlightSectionArrival = targetEl => {
+    if (!targetEl) return;
+    Object.values(sectionEls).forEach(el => el.classList.remove('is-arrived'));
+    targetEl.classList.add('is-arrived');
+    if (arrivePulseTimer) window.clearTimeout(arrivePulseTimer);
+    arrivePulseTimer = window.setTimeout(() => {
+      targetEl.classList.remove('is-arrived');
+    }, 2400);
+  };
+
   const navigateWithBoyDive = sectionKey => {
     const targetEl = sectionEls[sectionKey];
     if (!targetEl) return;
@@ -330,30 +361,16 @@
     setActiveNav(sectionKey);
     if (winterTree) winterTree.setHighlightedBranch(sectionKey);
 
-    const highlightArrival = () => {
-      Object.values(sectionEls).forEach(el => el.classList.remove('is-arrived'));
-      targetEl.classList.add('is-arrived');
-      if (arrivePulseTimer) window.clearTimeout(arrivePulseTimer);
-      arrivePulseTimer = window.setTimeout(() => {
-        targetEl.classList.remove('is-arrived');
-      }, 2400);
-    };
-
     if (boyDiver) {
-      boyDiver.diveToSection(targetEl, { accent, onArrive: highlightArrival });
+      boyDiver.diveToSection(targetEl, { accent, onArrive: () => highlightSectionArrival(targetEl) });
     } else {
       targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      highlightArrival();
+      highlightSectionArrival(targetEl);
     }
   };
 
   if (scrollDownCue) {
-    scrollDownCue.addEventListener('click', () => {
-      const firstSection = sectionEls.education || document.getElementById('snow-depths');
-      if (firstSection) {
-        firstSection.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      }
-    });
+    scrollDownCue.addEventListener('click', () => navigateWithBoyDive('education'));
   }
 
   branchBtns.forEach(btn => {
@@ -377,7 +394,15 @@
     btn.addEventListener('click', () => navigateWithBoyDive(btn.dataset.navSection));
   });
 
+  let returningToTree = false;
+  let returnTimer = 0;
+
   const scrollBackToTree = () => {
+    returningToTree = true;
+    if (returnTimer) window.clearTimeout(returnTimer);
+    returnTimer = window.setTimeout(() => {
+      returningToTree = false;
+    }, 1400);
     if (boyDiver) boyDiver.stop(true);
     if (winterTree) winterTree.setHighlightedBranch('');
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -387,31 +412,73 @@
 
   const heroScene = document.getElementById('hero-scene');
   let scrollTicking = false;
+  let lastScrollY = window.scrollY;
+
+  const pickBestVisibleSection = () => {
+    // If near the very bottom of the page, pick the final section
+    const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+    if (nearBottom) return SECTION_KEYS[SECTION_KEYS.length - 1];
+
+    // Otherwise pick the section whose top is closest to the upper-middle reading line
+    const targetLine = window.innerHeight * 0.34;
+    let bestKey = SECTION_KEYS[0];
+    let bestDist = Infinity;
+    for (const key of SECTION_KEYS) {
+      const el = sectionEls[key];
+      if (!el) continue;
+      const dist = Math.abs(el.getBoundingClientRect().top - targetLine);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestKey = key;
+      }
+    }
+    return bestKey;
+  };
+
   const onScroll = () => {
     if (scrollTicking) return;
     scrollTicking = true;
     requestAnimationFrame(() => {
       scrollTicking = false;
       const y = window.scrollY;
+      const scrollingDown = y > lastScrollY;
+      lastScrollY = y;
       const heroH = heroScene ? heroScene.offsetHeight : window.innerHeight;
 
       if (depthsNav) {
-        depthsNav.classList.toggle('is-visible', y > heroH * 0.55);
+        depthsNav.classList.toggle('is-visible', y > heroH * 0.52);
       }
 
-      if (y < 60 && (!boyDiver || !boyDiver.isActive())) {
-        if (boyDiver && boyDiver.clearDockedBoy) boyDiver.clearDockedBoy();
-        if (winterTree && winterTree.setBoyOnSwing) winterTree.setBoyOnSwing(true);
+      // When scrolled back up to the top hero (and no click-dive is active), put the boy back on his swing
+      if (y < 75 && (!boyDiver || !boyDiver.isGuidedDive())) {
+        returningToTree = false;
+        if (boyDiver) boyDiver.stop(true);
+        else if (winterTree && winterTree.setBoyOnSwing) winterTree.setBoyOnSwing(true);
+        setActiveNav('');
+        return;
       }
 
-      const probeThreshold = window.innerHeight * 0.38;
-      let currentKey = '';
-      for (const key of SECTION_KEYS) {
-        const el = sectionEls[key];
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= probeThreshold) currentKey = key;
+      if (returningToTree) return;
+
+      const activeKey = pickBestVisibleSection();
+      if (activeKey) setActiveNav(activeKey);
+
+      // Reactive manual-scroll dive: as soon as user scrolls past the top tree,
+      // launch the boy off the swing and follow wherever they scroll!
+      if (boyDiver && !boyDiver.isGuidedDive() && y > 90 && activeKey) {
+        const targetEl = sectionEls[activeKey];
+        const dataset = window.PORTFOLIO_DATA || {};
+        const accent = dataset[activeKey] ? dataset[activeKey].accent : '#7dd3fc';
+        const alreadyDockedHere = boyDiver.getDockedSectionKey && boyDiver.getDockedSectionKey() === activeKey;
+
+        if (targetEl && (!alreadyDockedHere || scrollingDown)) {
+          boyDiver.followScrollTo(targetEl, {
+            sectionKey: activeKey,
+            accent,
+            onArrive: () => highlightSectionArrival(targetEl)
+          });
+        }
       }
-      if (currentKey) setActiveNav(currentKey);
     });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -592,6 +659,13 @@
 
     document.body.classList.toggle('theme-light', Boolean(cfg.lightMode));
     document.body.classList.toggle('snow-no-pile', !cfg.accumulate);
+    if (heroShinyText) {
+      heroShinyText.update(
+        cfg.lightMode
+          ? { color: '#1e293b', shineColor: '#64748b', glow: 0.2 }
+          : { color: '#cbd5e1', shineColor: '#ffffff', glow: 0.45 }
+      );
+    }
     drawForegroundDrift();
   };
 

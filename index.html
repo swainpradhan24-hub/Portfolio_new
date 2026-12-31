@@ -7,10 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./css/pixel-snow.css" />
+  <link rel="stylesheet" href="./css/shiny-text.css" />
   <link rel="stylesheet" href="./css/lanyard.css" />
   <link rel="stylesheet" href="./css/winter-tree.css" />
   <link rel="stylesheet" href="./css/sections.css" />
@@ -78,7 +79,9 @@
       <!-- Zone 2: Center Hero Intro -->
       <div class="hero-intro">
         <span class="hero-eyebrow">B.Tech · Computer Science &amp; Engineering</span>
-        <h1 class="hero-name">Swain Pradhan</h1>
+        <h1 class="hero-name" aria-label="Swain Pradhan">
+          <span id="hero-name-shiny">SWAIN PRADHAN</span>
+        </h1>
         <p class="hero-tagline">
           CSE student building interactive web applications and creative interfaces.
         </p>
@@ -283,6 +286,7 @@
   </script>
 
   <script src="./js/pixel-snow.js"></script>
+  <script src="./js/shiny-text.js"></script>
   <script src="./js/lanyard.js"></script>
   <script src="./js/lanyard-art.js"></script>
   <script src="./js/portfolio-data.js"></script>
