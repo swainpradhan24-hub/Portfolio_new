@@ -124,22 +124,29 @@
       backImage: backUrl,
       strapImage: strapUrl,
       imageFit: 'cover',
-      cardColor: '#9d0c23',
+      cardColor: '#a80d27',
       orientation: 'portrait',
       finish: 'metallic',
       cornerRadius: 0.32,
-      size: 0.52,
+      size: 0.48,
       anchor: 'center',
-      strapLength: 0.44,
+      strapLength: 0.24,
       strapColor: '#18080e',
       strapWidth: 0.62,
       metal: 'silver',
       gravity: 1,
-      damping: 0.48,
-      elasticity: 0.55,
-      breeze: 0.45,
+      damping: 0.42,
+      elasticity: 0.58,
+      breeze: 0.5,
       interactive: true,
-      intro: true
+      intro: true,
+      breakOff: true,
+      breakDelay: 0.92,
+      onSnowImpact: (sx, sy) => {
+        if (window.portfolioDiver && window.portfolioDiver.splashAtScreen) {
+          window.portfolioDiver.splashAtScreen(sx, sy, 34, '#fda4af');
+        }
+      }
     });
     window.portfolioLanyard = lanyardInstance;
   };
@@ -541,22 +548,33 @@
     const treeHalfCols = Math.max(12, tree.halfWidth / px);
     const treeCenterCol = tree.centerX / px;
 
+    const lanyardStage = document.querySelector('.lanyard-stage');
+    const lanyardRect = lanyardStage ? lanyardStage.getBoundingClientRect() : null;
+    const cardCenterCol = lanyardRect && lanyardRect.width > 0 ? (lanyardRect.left + lanyardRect.width * 0.5) / px : cols * 0.85;
+    const cardHalfCols = lanyardRect && lanyardRect.width > 0 ? (lanyardRect.width * 0.3) / px : 48;
+
     for (let x = 0; x < cols; x++) {
       const u = x / Math.max(1, cols - 1);
       const tdx = (x - treeCenterCol) / Math.max(1, treeHalfCols);
+      const cdx = (x - cardCenterCol) / Math.max(1, cardHalfCols);
       const baseWave =
         0.24 +
         0.08 * Math.sin(x * 0.05 + Math.sin(x * 0.017) * 1.9) +
         0.045 * Math.cos(x * 0.026 + 0.9);
       const treeMound = Math.exp(-Math.pow(tdx / 0.9, 2)) * 0.28;
-      const rightDune = Math.exp(-Math.pow((u - 0.85) / 0.2, 2)) * 0.14;
+      // Sculpted snow shoulders hugging the embedded red ID card on the right
+      const cardShoulders =
+        Math.exp(-Math.pow((cdx + 0.95) / 0.55, 2)) * 0.22 +
+        Math.exp(-Math.pow((cdx - 0.95) / 0.55, 2)) * 0.26 +
+        Math.exp(-Math.pow(cdx / 0.95, 2)) * 0.14;
       const edgeLift = Math.pow(Math.abs(u - 0.5) * 2, 2.2) * 0.1;
 
       const heightRows = Math.min(
         rows - 2,
-        Math.max(4, Math.round(rows * (baseWave + treeMound + rightDune + edgeLift)))
+        Math.max(4, Math.round(rows * (baseWave + treeMound + cardShoulders + edgeLift)))
       );
       const crestY = rows - heightRows;
+      const cardGlow = Math.exp(-Math.pow(cdx / 1.15, 2)) * 0.12;
 
       for (let y = crestY; y < rows; y++) {
         const below = y - crestY;
@@ -579,7 +597,7 @@
           data[idx + 3] = 242;
         } else {
           const shadowCool = step3 * 0.035;
-          const r = Math.min(1, (baseR / 255) * lum);
+          const r = Math.min(1, (baseR / 255) * lum + cardGlow * (1 - below / Math.max(1, heightRows)) * 0.45);
           const g = Math.min(1, (baseG / 255) * (lum - shadowCool * 0.4));
           const b = Math.min(1, (baseB / 255) * Math.min(1, lum + shadowCool * 0.6));
           data[idx] = Math.round(r * 255);

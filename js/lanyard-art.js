@@ -22,33 +22,39 @@
 
   const paintCrimsonMetalBase = ctx => {
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#c8102e');
-    bg.addColorStop(0.45, '#9d0c23');
-    bg.addColorStop(1, '#5d0615');
+    bg.addColorStop(0, '#d61435');
+    bg.addColorStop(0.32, '#a80d27');
+    bg.addColorStop(0.68, '#87091e');
+    bg.addColorStop(1, '#580513');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    const glowTop = ctx.createRadialGradient(W * 0.25, H * 0.2, 40, W * 0.25, H * 0.2, 620);
-    glowTop.addColorStop(0, 'rgba(255, 130, 155, 0.34)');
-    glowTop.addColorStop(1, 'rgba(255, 130, 155, 0)');
+    // Brushed metallic anisotropic sheen bands across the anodized crimson plate
+    const sheenBand = ctx.createLinearGradient(0, H * 0.12, W, H * 0.72);
+    sheenBand.addColorStop(0, 'rgba(255, 195, 208, 0)');
+    sheenBand.addColorStop(0.36, 'rgba(255, 185, 200, 0.22)');
+    sheenBand.addColorStop(0.48, 'rgba(255, 238, 242, 0.34)');
+    sheenBand.addColorStop(0.6, 'rgba(255, 175, 195, 0.14)');
+    sheenBand.addColorStop(1, 'rgba(255, 175, 195, 0)');
+    ctx.fillStyle = sheenBand;
+    ctx.fillRect(0, 0, W, H);
+
+    const glowTop = ctx.createRadialGradient(W * 0.22, H * 0.18, 30, W * 0.22, H * 0.18, 600);
+    glowTop.addColorStop(0, 'rgba(255, 150, 172, 0.34)');
+    glowTop.addColorStop(1, 'rgba(255, 150, 172, 0)');
     ctx.fillStyle = glowTop;
     ctx.fillRect(0, 0, W, H);
 
-    const glowBot = ctx.createRadialGradient(W * 0.85, H * 0.88, 30, W * 0.85, H * 0.88, 520);
-    glowBot.addColorStop(0, 'rgba(255, 70, 100, 0.22)');
-    glowBot.addColorStop(1, 'rgba(255, 70, 100, 0)');
-    ctx.fillStyle = glowBot;
-    ctx.fillRect(0, 0, W, H);
-
-    // Fine brushed-metal horizontal grain
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.026)';
-    for (let y = 0; y < H; y += 6) {
-      ctx.fillRect(0, y, W, 2);
+    // Crisp brushed-aluminum horizontal striations (alternating fine light & shadow hairlines)
+    for (let y = 0; y < H; y += 3) {
+      const alpha = 0.025 + ((y * 17) % 7) * 0.006;
+      ctx.fillStyle = y % 6 === 0 ? `rgba(255, 235, 240, ${alpha})` : `rgba(40, 0, 10, ${alpha * 0.9})`;
+      ctx.fillRect(0, y, W, 1.5);
     }
 
-    // Subtle inner metallic border inset
+    // Polished metallic inner bevel hairline
     roundRect(ctx, 36, 36, W - 72, H - 72, 64);
-    ctx.strokeStyle = 'rgba(255, 224, 230, 0.22)';
+    ctx.strokeStyle = 'rgba(255, 230, 236, 0.32)';
     ctx.lineWidth = 3;
     ctx.stroke();
   };
@@ -198,28 +204,28 @@
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    // Identity Block
+    // Identity Block (lifted slightly so B.TECH · CSE stays crisp above the snowbank edge)
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 72px Inter, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('Swain Pradhan', 84, 1018);
+    ctx.fillText('Swain Pradhan', 84, 996);
 
     ctx.fillStyle = 'rgba(255, 228, 233, 0.88)';
     ctx.font = '500 40px Inter, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('CSE Student', 84, 1086);
+    ctx.fillText('CSE Student', 84, 1062);
 
-    ctx.fillStyle = 'rgba(255, 224, 230, 0.2)';
-    ctx.fillRect(84, 1146, W - 168, 2);
+    ctx.fillStyle = 'rgba(255, 224, 230, 0.22)';
+    ctx.fillRect(84, 1118, W - 168, 2);
 
     // Footer: Program + Fingerprint Tile
-    ctx.fillStyle = 'rgba(255, 220, 226, 0.74)';
+    ctx.fillStyle = 'rgba(255, 220, 226, 0.76)';
     ctx.font = '600 24px Inter, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('PROGRAM', 84, 1212);
+    ctx.fillText('PROGRAM', 84, 1180);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '600 42px Inter, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('B.TECH · CSE', 84, 1272);
+    ctx.fillText('B.TECH · CSE', 84, 1238);
 
-    drawFingerprintEmblem(ctx, W - 84 - 128, 1188, 128);
+    drawFingerprintEmblem(ctx, W - 84 - 124, 1154, 124);
 
     return canvas.toDataURL('image/png');
   }

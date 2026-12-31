@@ -1,6 +1,10 @@
 /**
  * Lanyard 3D Physics ID Card Component (Three.js)
- * Faithful vanilla JS adaptation of <Lanyard /> from React Bits.
+ * Faithful adaptation of <Lanyard /> from React Bits, enhanced with:
+ * - Directional brushed-metal normal map & clearcoat sheen for metallic finish
+ * - Optional intro break-off sequence: drops on the lanyard, snaps off the clasp,
+ *   tumbles under gravity into the snowbank with impact callback, and embeds at an angle
+ *   while the empty strap + silver clamp sway above.
  */
 (function (global) {
   'use strict';
@@ -29,7 +33,7 @@
     glossy: { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, foil: 0, anisotropy: 0 },
     matte: { roughness: 0.85, metalness: 0, clearcoat: 0, clearcoatRoughness: 0.6, foil: 0, anisotropy: 0 },
     holographic: { roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, foil: 1, anisotropy: 0 },
-    metallic: { roughness: 0.36, metalness: 0.75, clearcoat: 0.5, clearcoatRoughness: 0.18, foil: 0, anisotropy: 0.7 }
+    metallic: { roughness: 0.25, metalness: 0.82, clearcoat: 0.88, clearcoatRoughness: 0.1, foil: 0, anisotropy: 0.92 }
   };
 
   const METALS = {
@@ -59,6 +63,9 @@
     breeze: 0.5,
     interactive: true,
     intro: true,
+    breakOff: false,
+    breakDelay: 1.05,
+    onSnowImpact: null,
     className: ''
   };
 
@@ -312,7 +319,7 @@ if (foilStrength > 0.0) {
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1;
+    renderer.toneMappingExposure = 1.08;
     const canvas = renderer.domElement;
     canvas.className = 'lanyard-canvas';
     canvas.setAttribute('aria-hidden', 'true');
@@ -391,9 +398,10 @@ if (foilStrength > 0.0) {
       return geometry;
     };
 
+    // Studio reflection environment tuned with bright diagonal light strips for brushed metallic gleam
     const buildEnvironment = () => {
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0.035, 0.035, 0.04);
+      envScene.background = new THREE.Color(0.04, 0.045, 0.055);
       const geometry = new THREE.PlaneGeometry(1, 1);
       const materials = [];
       const panel = (intensity, position, scale, rotation = 0) => {
@@ -409,16 +417,16 @@ if (foilStrength > 0.0) {
         mesh.rotateZ(rotation);
         envScene.add(mesh);
       };
-      panel(2.6, [0, 4.5, 8], [9, 4]);
-      panel(6, [-5.5, 0.5, 7], [0.9, 14]);
-      panel(4, [5, -0.5, 8], [0.6, 14]);
-      panel(3.5, [0, -1, 9], [24, 0.35], Math.PI / 3);
-      panel(2.5, [1, 2.5, 9], [24, 0.2], Math.PI / 3);
-      panel(1.4, [0, 6, -6], [12, 4]);
-      panel(0.5, [0, -7, 1], [16, 6]);
-      panel(0.9, [8, 0, -2], [4, 10]);
+      panel(3.2, [0, 4.5, 8], [10, 4]);
+      panel(7.5, [-5.5, 0.5, 7], [1.1, 15]);
+      panel(5.2, [5, -0.5, 8], [0.8, 15]);
+      panel(4.6, [0, -0.8, 9], [24, 0.48], Math.PI / 3);
+      panel(3.4, [1.2, 2.8, 9], [24, 0.3], Math.PI / 3);
+      panel(1.6, [0, 6, -6], [12, 4]);
+      panel(0.75, [0, -7, 1], [16, 6]);
+      panel(1.2, [8, 0, -2], [4, 10]);
       const pmrem = new THREE.PMREMGenerator(renderer);
-      const target = pmrem.fromScene(envScene, 0.035);
+      const target = pmrem.fromScene(envScene, 0.032);
       pmrem.dispose();
       geometry.dispose();
       materials.forEach(material => material.dispose());
@@ -466,6 +474,46 @@ if (foilStrength > 0.0) {
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
       texture.repeat.set(5, 7);
+      return texture;
+    };
+
+    // Directional fine horizontal brushed-aluminum normal map for authentic brushed metal sheen
+    const buildBrushedNormalTexture = () => {
+      const w = 128;
+      const h = 256;
+      const cvs = document.createElement('canvas');
+      cvs.width = w;
+      cvs.height = h;
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return new THREE.CanvasTexture(cvs);
+      const random = seeded(41);
+      const rowBase = Float32Array.from({ length: h }, () => random());
+      const field = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) {
+        const streak = rowBase[y] * 0.72 + rowBase[(y + 1) % h] * 0.28;
+        for (let x = 0; x < w; x++) {
+          const fine = Math.sin(x * 0.12 + y * 1.7) * 0.08 + random() * 0.18;
+          field[y * w + x] = streak + fine;
+        }
+      }
+      const image = ctx.createImageData(w, h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const nx = (field[y * w + ((x - 1 + w) % w)] - field[y * w + ((x + 1) % w)]) * 0.45;
+          const ny = (field[((y - 1 + h) % h) * w + x] - field[((y + 1) % h) * w + x]) * 2.4;
+          const length = Math.hypot(nx, ny, 1);
+          const i = (y * w + x) * 4;
+          image.data[i] = ((nx / length) * 0.5 + 0.5) * 255;
+          image.data[i + 1] = ((ny / length) * 0.5 + 0.5) * 255;
+          image.data[i + 2] = ((1 / length) * 0.5 + 0.5) * 255;
+          image.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+      const texture = new THREE.CanvasTexture(cvs);
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(3, 5);
       return texture;
     };
 
@@ -522,7 +570,9 @@ if (foilStrength > 0.0) {
       g: new THREE.Vector3(),
       pin: new THREE.Vector3(),
       q: new THREE.Quaternion(),
-      r: new THREE.Quaternion()
+      r: new THREE.Quaternion(),
+      euler: new THREE.Euler(),
+      targetQ: new THREE.Quaternion()
     };
 
     const createSimulation = () => {
@@ -550,7 +600,19 @@ if (foilStrength > 0.0) {
         turn: 0,
         twist: 0,
         twistRaw: 0,
-        calm: 0
+        calm: 0,
+        // Break-off & snow-embedded state
+        mode: 'hanging', // 'hanging' | 'falling' | 'embedded'
+        elapsed: 0,
+        snowY: -1.5,
+        embedPos: new THREE.Vector3(),
+        embedTiltZ: -0.11,
+        embedFlip: 0,
+        embedFlipCurrent: 0,
+        embedWobble: 0,
+        embedWobbleVel: 0,
+        hoverNx: 0,
+        hoverNy: 0
       };
     };
 
@@ -580,11 +642,11 @@ if (foilStrength > 0.0) {
       rotateBody(body.quaternion, applyInverseInertia(body, scratch.e.crossVectors(r, impulse), scratch.f));
     };
 
-    const solveSegment = (sim, i, h, phys) => {
+    const solveSegment = (sim, i, h, phys, attached) => {
       const { nodes, body } = sim;
       const a = nodes[i];
       const wa = i === 0 ? 0 : NODE_WEIGHT;
-      const last = i === JOINTS - 1;
+      const last = i === JOINTS - 1 && attached;
       const r = scratch.g;
       let b = nodes[i + 1];
       if (last) {
@@ -626,11 +688,15 @@ if (foilStrength > 0.0) {
       nodes[0].copy(anchor);
       for (let i = 1; i <= JOINTS; i++) {
         nodes[i].copy(nodes[i - 1]);
-        if (intro) nodes[i].x += sim.rest;
-        else nodes[i].y -= sim.rest;
+        if (intro) {
+          nodes[i].x += sim.rest * 0.72;
+          nodes[i].y += sim.rest * 0.45;
+        } else {
+          nodes[i].y -= sim.rest;
+        }
       }
       body.quaternion.identity();
-      if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+      if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI * 0.42);
       body.hang.set(0, layout.hangY, 0);
       const offset = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
       body.position.copy(nodes[JOINTS]).sub(offset);
@@ -647,6 +713,24 @@ if (foilStrength > 0.0) {
       sim.twist = 0;
       sim.twistRaw = 0;
       sim.calm = 0;
+      sim.mode = 'hanging';
+      sim.elapsed = 0;
+    };
+
+    const placeAlreadyEmbedded = (sim, layout) => {
+      placeHanging(sim, layout, false);
+      sim.mode = 'embedded';
+      sim.embedPos.set(sim.anchor.x, sim.snowY, 0);
+      sim.embedTiltZ = -0.11;
+      sim.embedFlip = 0;
+      sim.embedFlipCurrent = 0;
+      sim.embedWobble = 0;
+      sim.embedWobbleVel = 0;
+      sim.body.position.copy(sim.embedPos);
+      scratch.euler.set(0.06, -0.12, sim.embedTiltZ, 'YXZ');
+      sim.body.quaternion.setFromEuler(scratch.euler);
+      sim.body.previous.copy(sim.body.position);
+      sim.body.previousQuaternion.copy(sim.body.quaternion);
     };
 
     const configureSimulation = (sim, layout, length) => {
@@ -663,106 +747,15 @@ if (foilStrength > 0.0) {
       body.hang.set(0, layout.hangY, 0);
     };
 
-    const stepSimulation = (sim, dt, phys, time) => {
-      const steps = Math.max(1, Math.ceil(dt / MAX_STEP - 1e-6));
-      const h = dt / steps;
-      const { nodes, previous, velocities, body } = sim;
-      const windX = phys.breeze * (Math.sin(time * 0.53) * 0.7 + Math.sin(time * 1.31 + 1.7) * 0.3) * 3;
-      const windZ = phys.breeze * Math.sin(time * 0.37 + 0.6) * 2;
-      const grab = sim.grab;
-      const pin = scratch.pin;
-      const nodeDrag = Math.exp(-phys.nodeDrag * h);
-      const linearDrag = Math.exp(-phys.linearDrag * h);
-      const angularDrag = Math.exp(-phys.angularDrag * h);
-
-      for (let s = 0; s < steps; s++) {
-        for (let i = 1; i < JOINTS; i++) {
-          const v = velocities[i];
-          v.y -= phys.gravity * h;
-          v.x += windX * h;
-          v.z += windZ * h;
-          previous[i].copy(nodes[i]);
-          nodes[i].addScaledVector(v, h);
-        }
-
-        body.previous.copy(body.position);
-        body.previousQuaternion.copy(body.quaternion);
-        const q = body.quaternion;
-        if (grab) {
-          const turn = scratch.q.copy(grab.rotation).multiply(scratch.r.copy(q).invert());
-          if (turn.w < 0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
-          const torque = scratch.a.set(turn.x, turn.y, turn.z).multiplyScalar(2 * phys.grip);
-          torque.addScaledVector(body.angular, -phys.gripDamping);
-          body.angular.addScaledVector(applyInverseInertia(body, torque, scratch.b), h);
-        }
-        const up = scratch.a.set(0, 1, 0).applyQuaternion(q);
-        const front = scratch.b.set(-up.x * up.z, -up.y * up.z, 1 - up.z * up.z);
-        if (front.lengthSq() > 1e-3) {
-          const facing = scratch.d.set(0, 0, 1).applyQuaternion(q);
-          const raw = Math.atan2(scratch.e.crossVectors(front, facing).dot(up), front.dot(facing));
-          let turned = raw - sim.twistRaw;
-          if (turned > Math.PI) turned -= Math.PI * 2;
-          else if (turned < -Math.PI) turned += Math.PI * 2;
-          sim.twist += turned;
-          sim.twistRaw = raw;
-        }
-        if (!grab) {
-          const spin = body.angular.dot(up);
-          body.angular.addScaledVector(up, (phys.twist * (sim.turn - sim.twist) - phys.twistDamping * spin) * h);
-        }
-        body.velocity.y -= phys.gravity * h;
-        body.velocity.x += windX * 0.35 * h;
-        body.velocity.z += windZ * 0.35 * h;
-        body.position.addScaledVector(body.velocity, h);
-        rotateBody(body.quaternion, scratch.f.copy(body.angular).multiplyScalar(h));
-
-        sim.impulses.fill(0);
-        if (grab) pin.lerpVectors(grab.from, grab.target, (s + 1) / steps);
-        for (let iteration = 0; iteration < ITERATIONS; iteration++) {
-          for (let i = 0; i < JOINTS; i++) solveSegment(sim, i, h, phys);
-          if (grab) solvePin(body, grab, pin);
-        }
-
-        for (let i = 1; i < JOINTS; i++) {
-          const v = velocities[i].subVectors(nodes[i], previous[i]).divideScalar(h).multiplyScalar(nodeDrag);
-          v.multiplyScalar(1 / (1 + phys.nodeAir * v.length() * h));
-        }
-        body.velocity.subVectors(body.position, body.previous).divideScalar(h);
-        const dq = scratch.q.copy(body.previousQuaternion).invert().premultiply(body.quaternion);
-        body.angular.set(dq.x, dq.y, dq.z).multiplyScalar((2 / h) * (dq.w < 0 ? -1 : 1));
-
-        const normal = scratch.a.set(0, 0, 1).applyQuaternion(body.quaternion);
-        const across = body.velocity.dot(normal);
-        const along = scratch.b.copy(body.velocity).addScaledVector(normal, -across);
-        along.multiplyScalar(1 / (1 + phys.air * along.length() * h));
-        body.velocity
-          .copy(along)
-          .addScaledVector(normal, across / (1 + phys.broadside * Math.abs(across) * h))
-          .multiplyScalar(linearDrag);
-        body.angular.multiplyScalar(angularDrag / (1 + phys.spinAir * body.angular.length() * h));
-        if (body.velocity.lengthSq() > 3600) body.velocity.setLength(60);
-        if (body.angular.lengthSq() > 1600) body.angular.setLength(40);
-
-        nodes[JOINTS].copy(body.hang).applyQuaternion(body.quaternion).add(body.position);
-        for (let i = 0; i < JOINTS; i++) sim.lengths[i] = nodes[i].distanceTo(nodes[i + 1]);
-      }
-
-      if (grab) grab.from.copy(grab.target);
-
-      let energy = body.velocity.lengthSq() + body.angular.lengthSq() * 0.3;
-      for (let i = 1; i < JOINTS; i++) energy += velocities[i].lengthSq() * 0.05;
-      sim.calm = energy < 2e-4 ? sim.calm + dt : 0;
-    };
-
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
     const environment = buildEnvironment();
     scene.environment = environment.texture;
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
-    keyLight.position.set(-2.5, 4, 6);
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.35);
-    fillLight.position.set(3, -1, 4);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+    keyLight.position.set(-2.5, 4.2, 6.2);
+    const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.65);
+    fillLight.position.set(3.2, -0.8, 4.8);
     scene.add(keyLight, fillLight);
 
     const imageCache = new Map();
@@ -776,6 +769,7 @@ if (foilStrength > 0.0) {
     strapTexture.wrapS = THREE.ClampToEdgeWrapping;
     strapTexture.wrapT = THREE.RepeatWrapping;
     const grain = buildGrainTexture();
+    const brushed = buildBrushedNormalTexture();
     const weave = buildWeaveTexture();
     const foilUniforms = {
       foilStrength: { value: 0 },
@@ -797,17 +791,19 @@ if (foilStrength > 0.0) {
     const frontMaterial = new THREE.MeshPhysicalMaterial({
       map: frontTexture,
       normalMap: grain,
-      normalScale: new THREE.Vector2(0.06, 0.06)
+      normalScale: new THREE.Vector2(0.06, 0.06),
+      envMapIntensity: 1.4
     });
     const backMaterial = new THREE.MeshPhysicalMaterial({
       map: backTexture,
       normalMap: grain,
-      normalScale: new THREE.Vector2(0.06, 0.06)
+      normalScale: new THREE.Vector2(0.06, 0.06),
+      envMapIntensity: 1.4
     });
     frontMaterial.onBeforeCompile = injectFoil;
     backMaterial.onBeforeCompile = injectFoil;
-    const edgeMaterial = new THREE.MeshPhysicalMaterial();
-    const metalMaterial = new THREE.MeshStandardMaterial({ metalness: 1 });
+    const edgeMaterial = new THREE.MeshPhysicalMaterial({ envMapIntensity: 1.5 });
+    const metalMaterial = new THREE.MeshStandardMaterial({ metalness: 1, envMapIntensity: 1.35 });
     const bandMaterial = new THREE.MeshPhysicalMaterial({
       map: strapTexture,
       normalMap: weave,
@@ -845,7 +841,7 @@ if (foilStrength > 0.0) {
     const mouth = new THREE.Vector3();
     const tuck = new THREE.Vector3();
     const curve = new THREE.CatmullRomCurve3(controls, false, 'centripetal');
-    const view = { width: 1, height: 1 };
+    const view = { width: 1, height: 1, worldWidth: 1, worldHeight: 1 };
     let layout = cardLayout('portrait', 0.3);
     let applied = {};
     let strapScale = STRAP_WIDTH;
@@ -860,6 +856,15 @@ if (foilStrength > 0.0) {
     let press = null;
     let imageToken = 0;
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? true : false;
+
+    const projectWorldToScreen = worldVec => {
+      const p = worldVec.clone().project(camera);
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: rect.left + (p.x * 0.5 + 0.5) * rect.width,
+        y: rect.top + (-p.y * 0.5 + 0.5) * rect.height
+      };
+    };
 
     const paintFaces = () => {
       const s = settings;
@@ -897,6 +902,8 @@ if (foilStrength > 0.0) {
       const minimumWidth = layout.width / 0.72;
       if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
       const viewWidth = viewHeight * aspect;
+      view.worldWidth = viewWidth;
+      view.worldHeight = viewHeight;
       camera.aspect = aspect;
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
       camera.lookAt(0, 0, 0);
@@ -910,9 +917,16 @@ if (foilStrength > 0.0) {
       const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
+      // Snow embed height: bottom edge of card sits ~18px above viewport bottom,
+      // neatly tucked behind the ~52px foreground snowbank crest
+      const bottomInsetWorld = (18 / Math.max(1, view.height)) * viewHeight;
+      sim.snowY = -viewHeight / 2 + layout.height / 2 + bottomInsetWorld;
       configureSimulation(sim, layout, anchorY - hangTop);
       sim.nodes[0].copy(sim.anchor);
       sim.previous[0].copy(sim.anchor);
+      if (sim.mode === 'embedded') {
+        sim.embedPos.set(clamp(sim.embedPos.x, -viewWidth * 0.28, viewWidth * 0.28), sim.snowY, 0);
+      }
     };
 
     const apply = () => {
@@ -937,10 +951,12 @@ if (foilStrength > 0.0) {
       if (framingKey !== applied.framingKey) {
         frameView();
         if (!placed) {
-          placeHanging(sim, layout, s.intro && !reducedMotion);
+          if (s.breakOff && reducedMotion) placeAlreadyEmbedded(sim, layout);
+          else placeHanging(sim, layout, s.intro && !reducedMotion);
           placed = true;
         } else if (layoutKey !== applied.layoutKey) {
-          placeHanging(sim, layout, false);
+          if (s.breakOff && reducedMotion) placeAlreadyEmbedded(sim, layout);
+          else placeHanging(sim, layout, false);
         }
       }
 
@@ -965,19 +981,24 @@ if (foilStrength > 0.0) {
       if (s.strapColor !== applied.strapColor) repaintStrap();
 
       const finishLook = FINISHES[s.finish] || FINISHES.glossy;
+      const isBrushedMetal = s.finish === 'metallic';
       const card = parseColor(s.cardColor, [1, 1, 1]);
       [frontMaterial, backMaterial].forEach(material => {
         material.roughness = finishLook.roughness;
         material.metalness = finishLook.metalness;
         material.clearcoat = finishLook.clearcoat;
         material.clearcoatRoughness = finishLook.clearcoatRoughness;
+        material.normalMap = isBrushedMetal ? brushed : grain;
+        material.normalScale.set(isBrushedMetal ? 0.05 : 0.06, isBrushedMetal ? 0.24 : 0.06);
+        material.envMapIntensity = isBrushedMetal ? 1.6 : 1.05;
         if ('anisotropy' in material) material.anisotropy = finishLook.anisotropy;
+        material.needsUpdate = true;
       });
       foilUniforms.foilStrength.value = finishLook.foil;
       foilUniforms.foilAspect.value = layout.height / layout.width;
       edgeMaterial.color.setRGB(card[0] * 0.92, card[1] * 0.92, card[2] * 0.92, THREE.SRGBColorSpace);
-      edgeMaterial.roughness = Math.min(finishLook.roughness, 0.35);
-      edgeMaterial.metalness = finishLook.metalness;
+      edgeMaterial.roughness = Math.min(finishLook.roughness, 0.28);
+      edgeMaterial.metalness = Math.max(finishLook.metalness, 0.65);
       edgeMaterial.clearcoat = 1;
       edgeMaterial.clearcoatRoughness = 0.08;
       const metalLook = METALS[s.metal] || METALS.silver;
@@ -1013,7 +1034,7 @@ if (foilStrength > 0.0) {
       let guide = JOINTS - 1;
       while (guide > 0 && sim.nodes[guide].distanceTo(hang) < reach * 1.1) guide--;
       const axis = work.up.subVectors(sim.nodes[guide], hang);
-      if (axis.lengthSq() < 1e-8) axis.set(0, 1, 0).applyQuaternion(sim.body.quaternion);
+      if (axis.lengthSq() < 1e-8) axis.set(0, 1, 0);
       axis.normalize();
       mouth.copy(hang).addScaledVector(axis, reach);
       tuck.copy(hang).addScaledVector(axis, EYELET_RADIUS + CLAMP_BODY * 0.35);
@@ -1032,6 +1053,7 @@ if (foilStrength > 0.0) {
       const repeats = restLength / (strapScale * tileRatio);
       const width = strapScale / Math.pow(Math.max(1, length / Math.max(restLength, 0.001)), 0.35);
       const { tangent, toCamera, across, facing } = work;
+      const strapTwist = sim.mode === 'hanging' ? sim.twist : sim.twist * 0.15;
       for (let i = 0; i < SAMPLES; i++) {
         tangent.subVectors(points[Math.min(SAMPLES - 1, i + 1)], points[Math.max(0, i - 1)]);
         if (tangent.lengthSq() < 1e-12) tangent.set(0, -1, 0);
@@ -1041,7 +1063,7 @@ if (foilStrength > 0.0) {
         if (side.lengthSq() < 1e-10) side.copy(i > 0 ? sides[i - 1] : scratch.a.set(1, 0, 0));
         side.normalize();
         if (i > 0 && side.dot(sides[i - 1]) < 0) side.negate();
-        const angle = -sim.twist * Math.pow(Math.min(1, i / (SAMPLES - 1) / held), 1.3);
+        const angle = -strapTwist * Math.pow(Math.min(1, i / (SAMPLES - 1) / held), 1.3);
         facing.crossVectors(tangent, side);
         across.copy(side).multiplyScalar(Math.cos(angle)).addScaledVector(facing, Math.sin(angle));
         facing.crossVectors(tangent, across);
@@ -1072,6 +1094,183 @@ if (foilStrength > 0.0) {
       clampGroup.quaternion.setFromRotationMatrix(work.basis);
       clampGroup.position.copy(hang);
     };
+
+    const stepSimulation = (dt, phys, nowTime) => {
+      const steps = Math.max(1, Math.ceil(dt / MAX_STEP - 1e-6));
+      const h = dt / steps;
+      const { nodes, previous, velocities, body } = sim;
+      const windX = phys.breeze * (Math.sin(nowTime * 0.53) * 0.7 + Math.sin(nowTime * 1.31 + 1.7) * 0.3) * 3;
+      const windZ = phys.breeze * Math.sin(nowTime * 0.37 + 0.6) * 2;
+      const grab = sim.grab;
+      const pin = scratch.pin;
+      const nodeDrag = Math.exp(-physicsDrag(phys.nodeDrag, h));
+      const linearDrag = Math.exp(-phys.linearDrag * h);
+      const angularDrag = Math.exp(-phys.angularDrag * h);
+
+      sim.elapsed += dt;
+
+      // Trigger the dramatic clasp break-off right after the initial lanyard drop swing!
+      if (settings.breakOff && sim.mode === 'hanging' && !grab && sim.elapsed >= settings.breakDelay) {
+        sim.mode = 'falling';
+        // Upward recoil on the snapped lanyard end + crisp forward/downward tumble on the card
+        velocities[JOINTS].set(-body.velocity.x * 0.25, 3.8, 0.4);
+        velocities[JOINTS - 1].y += 2.2;
+        body.velocity.x = clamp(body.velocity.x * 0.32, -1.35, 1.35);
+        body.velocity.y = Math.min(body.velocity.y, -1.6);
+        body.velocity.z *= 0.2;
+        body.angular.set(0.6, 1.4, -2.6);
+      }
+
+      const attached = sim.mode === 'hanging';
+      const lastFreeNode = attached ? JOINTS : JOINTS + 1;
+
+      for (let s = 0; s < steps; s++) {
+        // 1. Simulate lanyard band nodes (including free swaying clasp node when broken!)
+        for (let i = 1; i < lastFreeNode; i++) {
+          const v = velocities[i];
+          v.y -= phys.gravity * (attached ? 1 : 0.72) * h;
+          v.x += windX * (attached ? 1 : 1.35) * h;
+          v.z += windZ * h;
+          previous[i].copy(nodes[i]);
+          nodes[i].addScaledVector(v, h);
+        }
+
+        // 2. Simulate card body depending on mode
+        if (sim.mode === 'embedded' && !grab) {
+          // Damped wobble spring & smooth flip / hover sheen tilt while stuck firmly in snow
+          const wobbleAcc = -150 * sim.embedWobble - 12 * sim.embedWobbleVel;
+          sim.embedWobbleVel += wobbleAcc * h;
+          sim.embedWobble += sim.embedWobbleVel * h;
+          sim.embedFlipCurrent += (sim.embedFlip - sim.embedFlipCurrent) * (1 - Math.exp(-11 * h));
+          const hop = Math.sin(clamp(Math.abs(sim.embedFlip - sim.embedFlipCurrent) / Math.PI, 0, 1) * Math.PI) * 0.28;
+
+          body.position.set(sim.embedPos.x, sim.embedPos.y + hop, sim.embedPos.z);
+          const subtleBreath = reducedMotion ? 0 : Math.sin(nowTime * 1.1) * 0.035;
+          const hoverYaw = hovering ? sim.hoverNx * 0.22 : subtleBreath;
+          const hoverPitch = hovering ? -sim.hoverNy * 0.16 : 0.05;
+          scratch.euler.set(
+            hoverPitch + sim.embedWobble * 0.25,
+            sim.embedFlipCurrent - 0.1 + hoverYaw,
+            sim.embedTiltZ + sim.embedWobble,
+            'YXZ'
+          );
+          body.quaternion.setFromEuler(scratch.euler);
+          body.velocity.set(0, 0, 0);
+          body.angular.set(0, 0, 0);
+        } else {
+          body.previous.copy(body.position);
+          body.previousQuaternion.copy(body.quaternion);
+          const q = body.quaternion;
+          if (grab) {
+            const turn = scratch.q.copy(grab.rotation).multiply(scratch.r.copy(q).invert());
+            if (turn.w < 0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
+            const torque = scratch.a.set(turn.x, turn.y, turn.z).multiplyScalar(2 * phys.grip);
+            torque.addScaledVector(body.angular, -phys.gripDamping);
+            body.angular.addScaledVector(applyInverseInertia(body, torque, scratch.b), h);
+          }
+
+          if (attached) {
+            const up = scratch.a.set(0, 1, 0).applyQuaternion(q);
+            const front = scratch.b.set(-up.x * up.z, -up.y * up.z, 1 - up.z * up.z);
+            if (front.lengthSq() > 1e-3) {
+              const facing = scratch.d.set(0, 0, 1).applyQuaternion(q);
+              const raw = Math.atan2(scratch.e.crossVectors(front, facing).dot(up), front.dot(facing));
+              let turned = raw - sim.twistRaw;
+              if (turned > Math.PI) turned -= Math.PI * 2;
+              else if (turned < -Math.PI) turned += Math.PI * 2;
+              sim.twist += turned;
+              sim.twistRaw = raw;
+            }
+            if (!grab) {
+              const spin = body.angular.dot(up);
+              body.angular.addScaledVector(up, (phys.twist * (sim.turn - sim.twist) - phys.twistDamping * spin) * h);
+            }
+          }
+
+          body.velocity.y -= phys.gravity * (sim.mode === 'falling' ? 0.65 : 1) * h;
+          body.velocity.x += windX * 0.35 * h;
+          body.velocity.z += windZ * 0.35 * h;
+          // Gently steer falling card back toward center of the right column so it never misses the snowbank
+          if (sim.mode === 'falling' && !grab) {
+            body.velocity.x += (sim.anchor.x - body.position.x) * 3.5 * h;
+            body.velocity.z += (0 - body.position.z) * 5.0 * h;
+          }
+          body.position.addScaledVector(body.velocity, h);
+          rotateBody(body.quaternion, scratch.f.copy(body.angular).multiplyScalar(h));
+        }
+
+        // 3. Solve rope segments & optional grab pin
+        sim.impulses.fill(0);
+        if (grab) pin.lerpVectors(grab.from, grab.target, (s + 1) / steps);
+        for (let iteration = 0; iteration < ITERATIONS; iteration++) {
+          for (let i = 0; i < JOINTS; i++) solveSegment(sim, i, h, phys, attached);
+          if (grab) solvePin(body, grab, pin);
+        }
+
+        for (let i = 1; i < lastFreeNode; i++) {
+          const v = velocities[i].subVectors(nodes[i], previous[i]).divideScalar(h).multiplyScalar(nodeDrag);
+          v.multiplyScalar(1 / (1 + phys.nodeAir * v.length() * h));
+        }
+
+        if (sim.mode !== 'embedded' || grab) {
+          body.velocity.subVectors(body.position, body.previous).divideScalar(h);
+          const dq = scratch.q.copy(body.previousQuaternion).invert().premultiply(body.quaternion);
+          body.angular.set(dq.x, dq.y, dq.z).multiplyScalar((2 / h) * (dq.w < 0 ? -1 : 1));
+
+          const normal = scratch.a.set(0, 0, 1).applyQuaternion(body.quaternion);
+          const across = body.velocity.dot(normal);
+          const along = scratch.b.copy(body.velocity).addScaledVector(normal, -across);
+          along.multiplyScalar(1 / (1 + phys.air * along.length() * h));
+          body.velocity
+            .copy(along)
+            .addScaledVector(normal, across / (1 + phys.broadside * Math.abs(across) * h))
+            .multiplyScalar(linearDrag);
+          body.angular.multiplyScalar(angularDrag / (1 + phys.spinAir * body.angular.length() * h));
+          if (body.velocity.lengthSq() > 3600) body.velocity.setLength(60);
+          if (body.angular.lengthSq() > 1600) body.angular.setLength(40);
+        }
+
+        if (attached) {
+          nodes[JOINTS].copy(body.hang).applyQuaternion(body.quaternion).add(body.position);
+        }
+        for (let i = 0; i < JOINTS; i++) sim.lengths[i] = nodes[i].distanceTo(nodes[i + 1]);
+
+        // 4. Snowbank impact detection when falling!
+        if (sim.mode === 'falling' && !grab && body.position.y <= sim.snowY) {
+          sim.mode = 'embedded';
+          const clampedX = clamp(body.position.x, -view.worldWidth * 0.2, view.worldWidth * 0.2);
+          sim.embedPos.set(clampedX, sim.snowY, 0);
+          sim.embedTiltZ = clamp(-0.11 + body.velocity.x * 0.025, -0.19, -0.05);
+          sim.embedFlipCurrent = sim.embedFlip;
+          sim.embedWobble = -0.22;
+          sim.embedWobbleVel = 3.2;
+          body.position.copy(sim.embedPos);
+          body.velocity.set(0, 0, 0);
+          body.angular.set(0, 0, 0);
+
+          if (typeof settings.onSnowImpact === 'function') {
+            const impactWorld = new THREE.Vector3(clampedX, sim.snowY - layout.height * 0.42, 0);
+            const pt = projectWorldToScreen(impactWorld);
+            settings.onSnowImpact(pt.x, pt.y);
+          }
+          break;
+        }
+      }
+
+      if (grab) grab.from.copy(grab.target);
+
+      // Gentle key-light sweep so brushed metallic sheen visibly catches the light
+      if (!reducedMotion) {
+        keyLight.position.x = -2.4 + Math.sin(nowTime * 0.75) * 1.65;
+        keyLight.position.y = 4.0 + Math.cos(nowTime * 0.55) * 0.6;
+      }
+
+      let energy = body.velocity.lengthSq() + body.angular.lengthSq() * 0.3 + Math.abs(sim.embedWobbleVel);
+      for (let i = 1; i < lastFreeNode; i++) energy += velocities[i].lengthSq() * 0.05;
+      sim.calm = energy < 2e-4 ? sim.calm + dt : 0;
+    };
+
+    const physicsDrag = (drag, h) => drag * h;
 
     const render = () => {
       cardGroup.position.copy(sim.body.position);
@@ -1114,14 +1313,15 @@ if (foilStrength > 0.0) {
       last = now;
       time += dt;
       const current = physics();
-      stepSimulation(sim, dt, current, time);
+      stepSimulation(dt, current, time);
       const body = sim.body;
       if (!Number.isFinite(body.position.x + body.position.y + body.position.z + body.quaternion.w)) {
         sim.grab = null;
-        placeHanging(sim, layout, false);
+        if (settings.breakOff) placeAlreadyEmbedded(sim, layout);
+        else placeHanging(sim, layout, false);
       }
       render();
-      const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0;
+      const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0 && sim.mode !== 'falling';
       if (visible && !resting) raf = requestAnimationFrame(tick);
     };
 
@@ -1155,6 +1355,12 @@ if (foilStrength > 0.0) {
     };
 
     const flip = point => {
+      if (sim.mode === 'embedded') {
+        sim.embedFlip = sim.embedFlip === 0 ? Math.PI : 0;
+        sim.embedWobbleVel = 2.4;
+        start();
+        return;
+      }
       const body = sim.body;
       const up = scratch.a.set(0, 1, 0).applyQuaternion(body.quaternion);
       let direction = sim.turn > 0 ? -1 : 1;
@@ -1171,12 +1377,18 @@ if (foilStrength > 0.0) {
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
+      if (sim.mode === 'embedded') {
+        // Pull card gently out of snow if dragged; quick click flips it in place
+        sim.body.previous.copy(sim.body.position);
+        sim.body.previousQuaternion.copy(sim.body.quaternion);
+      }
       sim.grab = {
         local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
         rotation: sim.body.quaternion.clone(),
         reach: hit.distance,
         from: hit.point.clone(),
-        target: hit.point.clone()
+        target: hit.point.clone(),
+        startedEmbedded: sim.mode === 'embedded'
       };
       press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
       if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
@@ -1189,20 +1401,37 @@ if (foilStrength > 0.0) {
       if (!settings.interactive) return;
       toPointer(event);
       if (sim.grab) {
-        if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
+        if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) {
+          press = null;
+          if (sim.mode === 'embedded') sim.mode = 'falling';
+        }
         raycaster.ray.at(sim.grab.reach, sim.grab.target);
         start();
         return;
       }
       if (event.pointerType === 'touch') return;
-      hovering = !!pickCard();
+      const hit = pickCard();
+      hovering = !!hit;
+      if (hit) {
+        const local = hit.point.clone().sub(sim.body.position);
+        sim.hoverNx = clamp(local.x / (layout.width * 0.5), -1, 1);
+        sim.hoverNy = clamp(local.y / (layout.height * 0.5), -1, 1);
+        start();
+      }
       setCursor(hovering ? 'grab' : '');
     };
 
     const onPointerUp = event => {
       if (!sim.grab) return;
+      const wasClick = press && event.type === 'pointerup' && performance.now() - press.time < 450;
+      const startedEmbedded = sim.grab.startedEmbedded;
       sim.grab = null;
-      if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
+      if (wasClick) {
+        if (startedEmbedded) sim.mode = 'embedded';
+        flip(press.point);
+      } else if (settings.breakOff && sim.mode !== 'hanging') {
+        sim.mode = 'falling';
+      }
       press = null;
       if (canvas.releasePointerCapture) {
         try {
@@ -1270,7 +1499,7 @@ if (foilStrength > 0.0) {
         canvas.removeEventListener('touchstart', onTouchStart);
         [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry && mesh.geometry.dispose());
         [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
-        [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
+        [frontTexture, backTexture, strapTexture, grain, brushed, weave].forEach(texture => texture.dispose());
         environment.dispose();
         renderer.dispose();
         if (container.parentNode) container.parentNode.removeChild(container);

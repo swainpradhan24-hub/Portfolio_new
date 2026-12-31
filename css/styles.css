@@ -114,6 +114,55 @@ body {
   height: 100%;
 }
 
+/* Glowing pixel-art winter moon in the top-left sky (behind falling snow & tree) */
+.winter-moon {
+  position: absolute;
+  top: clamp(22px, 4.8vh, 52px);
+  left: clamp(22px, 4.2vw, 66px);
+  width: clamp(66px, 7.2vw, 94px);
+  height: clamp(66px, 7.2vw, 94px);
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+body.theme-light .winter-moon {
+  opacity: 0.22;
+}
+
+.winter-moon__halo {
+  position: absolute;
+  inset: -115%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(224, 240, 255, 0.36) 0%,
+    rgba(165, 205, 255, 0.16) 34%,
+    rgba(120, 168, 245, 0.05) 60%,
+    transparent 76%
+  );
+  animation: moonHaloBreathe 7.5s ease-in-out infinite;
+}
+
+.winter-moon__svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 18px rgba(214, 235, 255, 0.52));
+}
+
+@keyframes moonHaloBreathe {
+  0%, 100% {
+    opacity: 0.86;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
 /* Front Snow Layer: sparse larger flakes drifting softly in front for depth */
 .pixel-snow-front {
   position: fixed;
@@ -277,13 +326,13 @@ body.theme-light .hero-tagline {
   color: var(--text-muted);
 }
 
-/* Zone 3: Dedicated right-column stage for the hanging 3D Lanyard */
+/* Zone 3: Dedicated right-column stage for the lanyard (sits behind foreground snow lip so card sticks IN the snow!) */
 .lanyard-stage {
   position: relative;
   width: 100%;
   height: 100vh;
   min-height: 580px;
-  z-index: 8;
+  z-index: 5;
   pointer-events: auto;
   display: flex;
   flex-direction: column;
@@ -297,20 +346,20 @@ body.theme-light .hero-tagline {
 .lanyard-hint {
   position: absolute;
   left: 50%;
-  bottom: 92px;
+  top: 34%;
   transform: translateX(-50%);
-  padding: 0.32rem 0.74rem;
+  padding: 0.3rem 0.72rem;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--surface-glass);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.78;
 }
 
 /* Subtle "Scroll down" cue anchored cleanly at bottom center of hero */
@@ -355,7 +404,7 @@ body.theme-light .hero-tagline {
   }
 }
 
-/* Foreground pixel-dithered snowbank at the base of the hero scene */
+/* Foreground pixel-dithered snowbank at the base of the hero scene (wraps over tree roots & embedded card!) */
 .snow-foreground-canvas {
   position: absolute;
   left: 0;
@@ -363,7 +412,7 @@ body.theme-light .hero-tagline {
   bottom: 0;
   width: 100%;
   height: 104px;
-  z-index: 6;
+  z-index: 7;
   pointer-events: none;
   image-rendering: pixelated;
   transition: opacity 0.55s ease;
@@ -591,7 +640,8 @@ body.snow-no-pile .snow-foreground-canvas {
     scroll-behavior: auto;
   }
 
-  .scroll-cue {
+  .scroll-cue,
+  .winter-moon__halo {
     animation: none;
   }
 }
@@ -628,6 +678,7 @@ body.snow-no-pile .snow-foreground-canvas {
   }
 
   .lanyard-hint {
+    top: auto;
     bottom: 16px;
   }
 

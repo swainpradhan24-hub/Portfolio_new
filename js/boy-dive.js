@@ -775,9 +775,33 @@
       raf = requestAnimationFrame(frame);
     };
 
+    /**
+     * Trigger a standalone crisp pixel-snow splash burst at screen coordinates
+     * (used when the detached lanyard ID card impacts the snowbank!).
+     */
+    const splashAtScreen = (screenX, screenY, count, tint) => {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
+      spawnSnowBurst(screenX, screenY + window.scrollY, count || 30, 0.9, tint);
+      if (raf) return;
+      let prevTime = performance.now();
+      const stepSplashOnly = now => {
+        raf = 0;
+        if (activeRun || followRun) return;
+        const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
+        prevTime = now;
+        clearCanvas();
+        stepParticles(dt, window.scrollY);
+        if (particles.length > 0) raf = requestAnimationFrame(stepSplashOnly);
+        else clearCanvas();
+      };
+      raf = requestAnimationFrame(stepSplashOnly);
+    };
+
     return {
       diveToSection,
       followScrollTo,
+      splashAtScreen,
       stop,
       clearDockedBoy,
       getDockedSectionKey() {
